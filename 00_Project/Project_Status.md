@@ -37,3 +37,8 @@ Phase 2C release build `1914c199` uses DC/DC, TWIM runtime power
 management and 1M BLE. It preserves continuous 50/100 Hz acquisition.
 See [firmware progress](../reports/firmware_progress.md) and the
 [power measurements](../reports/phase2c_optimisation.md).
+
+Phase 2D motion standby has build-verified prototype images.
+INT1, System OFF wake and standby current await bench validation.
+The ESP32-S3 datalogger is identified in the firmware handover.
+Receiver implementation has not started.

@@ -77,3 +77,19 @@ pressure and 12.696 ms acceleration, below the 30 ms and 15 ms
 inferred-loss thresholds. Every queued sample arrived with zero
 sequence gaps, packet gaps, malformed frames or I2C errors.
 [Release soak events](holyiot_phase2c_twim_dcdc_release/events.jsonl)
+
+## Phase 2D bench status
+
+The isolated INT1 probe and motion standby images compile.
+Bench validation remains pending because J-Link reconnection and
+operator motion were unavailable after the baseline soak. The
+standby image was not flashed. Independent INT1 generation,
+ten wake cycles, watchdog behaviour across System OFF, the
+stationary active-recording check and Otii standby measurements
+are still open.
+
+The experimental source and images remain in the local project
+archive under `08_Release/Archive/Phase2D_Unvalidated`. The research
+baseline remains on the Holyiot. The release carries the validated
+DC/DC firmware, both LDO recovery images, and the Rev 1.3 native
+hardware design and manufacturing review.
