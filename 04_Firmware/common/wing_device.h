@@ -15,7 +15,7 @@ enum wing_mode { WING_RESEARCH = 1 };
 enum wing_fault {
 	WING_FAULT_ID = 1u << 0, WING_FAULT_CONFIG = 1u << 1, WING_FAULT_BUS = 1u << 2,
 	WING_FAULT_PRESSURE = 1u << 3, WING_FAULT_ACCEL = 1u << 4,
-	WING_FAULT_ADC = 1u << 5, WING_FAULT_ACQUISITION = 1u << 6,
+	WING_FAULT_ADC = 1u << 5, WING_FAULT_ACQUISITION = 1u << 6, WING_FAULT_WATCHDOG = 1u << 7,
 };
 
 struct wing_version { uint8_t major, minor, patch; };
@@ -35,6 +35,10 @@ struct wing_config {
 };
 struct wing_sensor_health {
 	uint64_t samples, failed_reads, i2c_errors, missed_samples, deadline_misses;
+#ifdef CONFIG_WATCHDOG
+	uint64_t recovery_attempts, recoveries, recovery_failures;
+	uint32_t status_polls;
+#endif
 	int64_t last_sample_us;
 	uint16_t actual_hz;
 	uint8_t id;

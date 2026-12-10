@@ -1,0 +1,78 @@
+(version 1)
+
+(rule "Conventional through vias only"
+    (condition "A.Type == 'Via' && A.Via_Type != 'Through'")
+    (constraint disallow via))
+
+# JLCPCB untented HASL vias require 0.20 mm to other exposed copper.
+(rule "HASL via to exposed lands"
+    (layer outer)
+    (condition "(A.Type == 'Via' && (B.Type == 'Pad' || B.Type == 'Via')) || (B.Type == 'Via' && A.Type == 'Pad')")
+    (constraint physical_clearance (min 0.20mm)))
+
+# Review exception only. Confirm via finish and stencil with the manufacturer before fabrication.
+# Match the nine existing 0.60/0.30 mm GND through vias on the 1.00 mm grid inside U4.49.
+(rule "U4 pad 49 intentional GND via-in-pad"
+    (layer "F.Cu")
+    (severity ignore)
+    (condition "A.NetName == 'GND' && B.NetName == 'GND' && ((A.Type == 'Via' && A.Via_Type == 'Through' && A.Diameter == 0.60mm && A.Hole == 0.30mm && B.Type == 'Pad' && B.Reference == 'U4' && B.Pad_Number == '49' && B.Size_X == 4.60mm && B.Size_Y == 4.60mm && (A.Position_X == B.Position_X - 1mm || A.Position_X == B.Position_X || A.Position_X == B.Position_X + 1mm) && (A.Position_Y == B.Position_Y - 1mm || A.Position_Y == B.Position_Y || A.Position_Y == B.Position_Y + 1mm)) || (B.Type == 'Via' && B.Via_Type == 'Through' && B.Diameter == 0.60mm && B.Hole == 0.30mm && A.Type == 'Pad' && A.Reference == 'U4' && A.Pad_Number == '49' && A.Size_X == 4.60mm && A.Size_Y == 4.60mm && (B.Position_X == A.Position_X - 1mm || B.Position_X == A.Position_X || B.Position_X == A.Position_X + 1mm) && (B.Position_Y == A.Position_Y - 1mm || B.Position_Y == A.Position_Y || B.Position_Y == A.Position_Y + 1mm)))")
+    (constraint physical_clearance))
+
+(rule "Mechanically drilled pad holes"
+    (condition "A.Type == 'Pad' && B.Type == 'Pad'")
+    (constraint hole_to_hole (min 0.45mm)))
+
+(rule "Plated pad drill to other copper"
+    (condition "(A.Type == 'Pad' && A.isPlated()) || (B.Type == 'Pad' && B.isPlated())")
+    (constraint hole_clearance (min 0.30mm)))
+
+(rule "Plated through-pad annular ring"
+    (condition "A.Pad_Type == 'Through-hole'")
+    (constraint annular_width (min 0.20mm)))
+
+(rule "NPTH to copper"
+    (condition "A.Pad_Type == 'NPTH, mechanical' || B.Pad_Type == 'NPTH, mechanical'")
+    (constraint hole_clearance (min 0.30mm)))
+
+(rule "Front legend text"
+    (layer "F.SilkS")
+    (constraint text_height (min 1.0mm))
+    (constraint text_thickness (min 0.15mm)))
+
+(rule "Back legend text"
+    (layer "B.SilkS")
+    (constraint text_height (min 1.0mm))
+    (constraint text_thickness (min 0.15mm)))
+
+# Human-approved microscope assembly exception. Other legend still uses 1.0 mm.
+(rule "Front footprint reference text"
+    (layer "F.SilkS")
+    (condition "A.Name == 'Reference'")
+    (constraint text_height (min 0.8mm))
+    (constraint text_thickness (min 0.15mm)))
+
+(rule "Back footprint reference text"
+    (layer "B.SilkS")
+    (condition "A.Name == 'Reference'")
+    (constraint text_height (min 0.8mm))
+    (constraint text_thickness (min 0.15mm)))
+
+# JLC04081H-7628: masked CPWG, L1 over L2, nominal 0.20 mm side gaps.
+# Preferred width only. Matching lands and transitions use the reference layout.
+(rule "L1 50-ohm feed preferred width"
+    (layer "F.Cu")
+    (condition "A.NetName == '/02 - MCU, clocks and RF/RF_50'")
+    (constraint track_width (min 0.15mm) (opt 0.3058mm)))
+
+# Applies to L1 ground copper, including a future L1 ground pour.
+# This is a clearance floor; the routed feed still needs a uniform gap on both sides.
+(rule "L1 RF feed to coplanar ground"
+    (layer "F.Cu")
+    (condition "(A.NetName == '/02 - MCU, clocks and RF/RF_50' && B.NetName == 'GND') || (B.NetName == '/02 - MCU, clocks and RF/RF_50' && A.NetName == 'GND')")
+    (constraint clearance (min 0.20mm)))
+
+# Keep the allowance on the accepted accelerometer land pattern and on pad pairs only.
+(rule "U6 LIS2DW12 pad pairs"
+    (layer "F.Cu")
+    (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Reference == 'U6' && B.Reference == 'U6' && A.Pad_Type == 'SMD' && B.Pad_Type == 'SMD' && A.memberOfFootprint('Package_LGA:LGA-12_2x2mm_P0.5mm') && B.memberOfFootprint('Package_LGA:LGA-12_2x2mm_P0.5mm')")
+    (constraint clearance (min 0.15mm)))

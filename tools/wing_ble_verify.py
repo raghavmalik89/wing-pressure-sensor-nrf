@@ -128,21 +128,48 @@ class Reception:
         }
 
 
-async def connect_and_capture(args, index, seconds, raw, csv_writer, events):
-    from bleak import BleakClient, BleakScanner
+def stage(events, name, **fields):
+    now = datetime.now(timezone.utc).isoformat()
+    events.write(json.dumps({"event": "power_stage", "stage": name, "utc": now,
+                             "monotonic_ns": time.monotonic_ns(), **fields}) + "\n")
+    events.flush()
+    print(f"{now} {name}", flush=True)
+
+
+async def discover(args):
+    from bleak import BleakScanner
 
     async with BleakScanner() as scanner:
         async with asyncio.timeout(25):
             async for device, adv in scanner.advertisement_data():
                 if SERVICE in adv.service_uuids and (adv.local_name or device.name) == args.name:
-                    break
+                    return device, adv
+
+
+async def connect_and_capture(args, index, seconds, raw, csv_writer, events):
+    from bleak import BleakClient
+
+    device, adv = await discover(args)
     events.write(json.dumps({"event": "advertisement", "connection": index, "name": args.name,
                              "service": SERVICE, "rssi_dbm": adv.rssi,
                              "arrival_ns": time.monotonic_ns()}) + "\n")
     events.flush()
     print(f"Discovered {args.name}, RSSI {adv.rssi} dBm", flush=True)
+    if args.power_profile:
+        stage(events, "connect_requested" if index == 1 else "reconnect_requested",
+              connection=index)
+
+    lost = asyncio.Event()
+
+    async def wait_connected(seconds):
+        try:
+            await asyncio.wait_for(lost.wait(), timeout=seconds)
+        except TimeoutError:
+            return
+        raise ConnectionError("unexpected connection loss")
 
     def disconnected(client):
+        lost.set()
         events.write(json.dumps({"event": "disconnect", "connection": index,
                                  "arrival_ns": time.monotonic_ns()}) + "\n")
         events.flush()
@@ -172,6 +199,15 @@ async def connect_and_capture(args, index, seconds, raw, csv_writer, events):
         events.flush()
         print(f"Connected {device_id:016X}, MTU {mtu}, DIS {device_info}, actual rates {settings[3:5]}",
               flush=True)
+        if args.connect_only:
+            return {"connection": index, "initial": initial, "mtu": mtu,
+                    "firmware": [fw1, fw2, fw3]}
+        if args.power_profile:
+            stage(events, "connected_idle_start", connection=index, mtu=mtu)
+            await asyncio.sleep(args.stage_seconds)
+            if not client.is_connected:
+                raise ConnectionError("connection lost during connected idle")
+            stage(events, "connected_idle_end", connection=index)
         if mtu < HEADER.size + DIAGNOSTIC.size + 3:
             raise RuntimeError(f"ATT MTU {mtu} is below the required 127 bytes")
         rx = Reception(index, raw, csv_writer)
@@ -179,9 +215,26 @@ async def connect_and_capture(args, index, seconds, raw, csv_writer, events):
         await client.start_notify(DIAG, rx.notification)
         start = time.monotonic()
         await client.write_gatt_char(CONTROL, b"\x01", response=True)
+        if args.power_profile:
+            stage(events, "streaming_start", connection=index)
         print(f"Streaming for {seconds:g} seconds", flush=True)
-        await asyncio.sleep(seconds)
+        deadline = time.monotonic() + seconds
+        if args.power_profile and seconds > 60:
+            stage(events, "research_window_start", connection=index)
+            await wait_connected(60)
+            stage(events, "research_window_end", connection=index)
+        while (remaining := deadline - time.monotonic()) > 0:
+            await wait_connected(min(300, remaining))
+            if remaining > 300:
+                counters = {sensor: data["count"] for sensor, data in rx.metrics.items()}
+                events.write(json.dumps({"event": "stream_checkpoint", "connection": index,
+                                         "elapsed_s": time.monotonic() - start,
+                                         "received": counters, "packet_gaps": rx.packet_gaps,
+                                         "sample_gaps": rx.sample_gaps, "malformed": rx.malformed}) + "\n")
+                events.flush()
         elapsed = time.monotonic() - start
+        if args.power_profile:
+            stage(events, "streaming_end", connection=index)
         await client.write_gatt_char(CONTROL, b"\x02", response=True)
         await asyncio.wait_for(rx.done.wait(), timeout=15)
         summary = rx.summary(elapsed)
@@ -198,7 +251,8 @@ def clean(summary):
     return not (
         summary["packet_gaps"] or summary["sample_gaps"] or summary["malformed"] or
         final["battery_valid"] or final["i2c_p"] or final["i2c_a"] or
-        final["lost_p"] or final["lost_a"] or final["queued_p"] or final["queued_a"] or
+        final["faults"] or final["tx_errors"] or final["lost_p"] or final["lost_a"] or
+        final["queued_p"] or final["queued_a"] or
         any(summary["sensors"][s.upper()]["count"] != final[f"enqueued_{s}"]
             or final[f"sent_{s}"] != final[f"enqueued_{s}"] for s in "pa")
     )
@@ -243,21 +297,82 @@ def verify_audit(args, decoded, events):
     return all(audit["matched"].get(sensor) for sensor in "PA") and not audit["mismatched"]
 
 
+async def cold_cycles(args, events):
+    from bleak import BleakClient
+
+    client = None
+    previous_session = None
+    try:
+        for cycle in range(args.cold_cycles + 1):
+            lost = asyncio.Event()
+            device, _ = await discover(args)
+            client = BleakClient(device, disconnected_callback=lambda _, event=lost: event.set(), timeout=20)
+            await client.connect()
+            _, _, _, _, _, _, payload = frame(await client.read_gatt_char(INFO))
+            device_id = struct.unpack("<QIBBB", payload)[0]
+            diag = await client.read_gatt_char(DIAG)
+            _, _, _, boot_session, boot_us, _, _ = frame(diag)
+            status = read_diag(diag)
+            if device_id != args.device_id:
+                raise ValueError(f"Wrong permanent ID {device_id:016X}")
+            if cycle and (status["reset"] != 0 or boot_session == previous_session or
+                          not 0 < boot_us <= 30_000_000 or status["valid"] != 7 or status["faults"]):
+                raise ValueError(f"Cycle {cycle}: invalid cold boot evidence {status}")
+            stage(events, "cold_boot_verified" if cycle else "cold_check_connected",
+                  cycle=cycle, reset=status["reset"], boot_us=boot_us,
+                  session=boot_session, device_id=f"{device_id:016X}", valid=status["valid"])
+            previous_session = boot_session
+            if cycle < args.cold_cycles:
+                stage(events, "cold_cycle_armed", cycle=cycle + 1)
+                try:
+                    await asyncio.wait_for(lost.wait(), timeout=args.cold_wait_seconds)
+                except TimeoutError as exc:
+                    raise TimeoutError(f"No BLE link loss during armed cold cycle {cycle + 1}") from exc
+                stage(events, "cold_link_lost", cycle=cycle + 1)
+                await client.disconnect()
+                client = None
+        return 0
+    finally:
+        if client and client.is_connected:
+            await client.disconnect()
+
+
 async def run(args):
     args.output.mkdir(parents=True, exist_ok=False)
     with (args.output / "notifications.jsonl").open("w", encoding="utf-8") as raw, \
          (args.output / "measurements.csv").open("w", encoding="utf-8", newline="") as decoded, \
          (args.output / "events.jsonl").open("w", encoding="utf-8") as events:
-        events.write(json.dumps({"event": "start", "utc": datetime.now(timezone.utc).isoformat()}) + "\n")
+        events.write(json.dumps({"event": "start", "utc": datetime.now(timezone.utc).isoformat(),
+                                 "build_id": args.build_id}) + "\n")
+        if args.cold_cycles:
+            return await cold_cycles(args, events)
         writer = csv.writer(decoded)
         writer.writerow("connection session packet sensor sample timestamp_us arrival_ns raw_temp raw_pressure "
                         "raw_x raw_y raw_z pressure_pa temp_c x_ms2 y_ms2 z_ms2".split())
+        if args.power_profile:
+            _, adv = await discover(args)
+            stage(events, "advertising_start", rssi_dbm=adv.rssi)
+            await asyncio.sleep(args.stage_seconds)
+            stage(events, "advertising_end")
         first = await connect_and_capture(args, 1, args.seconds, raw, writer, events)
+        if args.connect_only:
+            return 0
+        if args.power_profile:
+            stage(events, "gatt_disconnected", connection=1)
         if not args.reconnect_seconds:
             audit_ok = verify_audit(args, decoded, events)
             return 0 if clean(first) and audit_ok else 1
-        await asyncio.sleep(args.idle_seconds)
+        if args.power_profile:
+            _, adv = await discover(args)
+            stage(events, "disconnected_advertising_start", rssi_dbm=adv.rssi)
+            await asyncio.sleep(args.stage_seconds)
+            stage(events, "disconnected_advertising_end")
+        else:
+            await asyncio.sleep(args.idle_seconds)
         second = await connect_and_capture(args, 2, args.reconnect_seconds, raw, writer, events)
+        if args.power_profile:
+            stage(events, "gatt_disconnected", connection=2)
+            stage(events, "capture_complete")
         continuity = {
             "sessions_distinct": second["session"] != first["session"],
             "idle_pressure": (second["initial"]["acquired_p"] - first["final"]["acquired_p"]) & MASK,
@@ -274,16 +389,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new directory for raw and decoded capture")
     parser.add_argument("--rtt", type=Path, help="optional matching RTT sample transcript")
+    parser.add_argument("--build-id", help="commit or HEX SHA-256 for the run")
     parser.add_argument("--name", default="WING-73817271")
     parser.add_argument("--device-id", type=lambda s: int(s, 16), default=0x9F8829D773817271)
     parser.add_argument("--seconds", type=float, default=122)
     parser.add_argument("--idle-seconds", type=float, default=8)
     parser.add_argument("--reconnect-seconds", type=float, default=8)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--power-profile", action="store_true", help="mark Otii measurement stages")
+    modes.add_argument("--connect-only", action="store_true", help="validate advertising and GATT reads")
+    modes.add_argument("--cold-cycles", type=int, default=0, help="verify operator-assisted cold boots")
+    parser.add_argument("--cold-wait-seconds", type=float, default=180, help="time allowed for each manual power-off")
+    parser.add_argument("--stage-seconds", type=float, default=30, help="power profile idle-stage duration")
     args = parser.parse_args()
+    if min(args.seconds, args.stage_seconds, args.cold_wait_seconds) <= 0 or min(args.idle_seconds, args.reconnect_seconds, args.cold_cycles) < 0:
+        parser.error("invalid stage duration")
+    if args.power_profile and not args.reconnect_seconds:
+        parser.error("power profile requires a reconnect stream")
     try:
         status = asyncio.run(run(args))
     except (TimeoutError, ValueError, RuntimeError, OSError) as exc:
-        parser.exit(1, f"BLE verification failed: {exc or type(exc).__name__}\n")
+        parser.exit(1, f"BLE verification failed: {str(exc) or type(exc).__name__}\n")
     raise SystemExit(status)
 
 

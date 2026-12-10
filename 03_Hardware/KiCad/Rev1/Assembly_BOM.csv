@@ -1,0 +1,45 @@
+Ref,Value / function,Manufacturer,MPN or selection,Footprint,Fitted x1,Fitted x5,Availability / action,Status
+J2,SM02B-SRSS-TB,JST candidate,SM02B-SRSS-TB,Connector_JST:JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal,1,5,"Stocked SH-type horizontal 1.0 mm, 2-pin; verify sample fit and harness polarity",Candidate footprint; actual stock match not verified
+JP2,0R AMMETER,TBD,0R AMMETER,Resistor_SMD:R_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+U2,MCP1700T-3002E/TT,Microchip,MCP1700T-3002E/TT,Package_TO_SOT_SMD:SOT-23,1,5,30 reported,Pad IDs checked; review drawing
+C3,2.2u 16V,TBD,2.2u 16V,Capacitor_SMD:C_0805_2012Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C4,2.2u 16V,TBD,2.2u 16V,Capacitor_SMD:C_0805_2012Metric,1,5,Check passive library,Pad IDs checked; review drawing
+R9,1M 1%,TBD,1 MOhm 1% 0603,Resistor_SMD:R_0603_1608Metric,1,5,Check passive library; same as R10,Pad IDs checked; review drawing
+R10,1M 1%,TBD,1 MOhm 1% 0603,Resistor_SMD:R_0603_1608Metric,1,5,Same as R9,Pad IDs checked; review drawing
+U4,nRF52832-QFAA-R,Nordic,nRF52832-QFAA-R,Package_DFN_QFN:QFN-48-1EP_6x6mm_P0.4mm_EP4.6x4.6mm,1,5,10 reported; P0.25/P0.26 reserved for erratum 138,Pad IDs checked; review drawing
+C30,100n X7R,TBD,100n X7R,Capacitor_SMD:C_0402_1005Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C31,100n X7R,TBD,100n X7R,Capacitor_SMD:C_0402_1005Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C32,4.7u X5R,TBD,4.7u X5R,Capacitor_SMD:C_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C33,100n X7R,TBD,100n X7R,Capacitor_SMD:C_0402_1005Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C34,100p C0G,TBD,100p C0G,Capacitor_SMD:C_0402_1005Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C35,1u X7R,TBD,1u X7R,Capacitor_SMD:C_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+L1,10uH,TBD,10 uH 0603,Inductor_SMD:L_0603_1608Metric,1,5,20 reported; verify current rating,Pad IDs checked; review drawing
+L2,15nH,Murata candidate,LQG15HN15NJ02D,Inductor_SMD:L_0402_1005Metric,1,5,50 reported,Pad IDs checked; review drawing
+C36,12p C0G,TBD,12p C0G,Capacitor_SMD:C_0402_1005Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C37,12p C0G,TBD,12p C0G,Capacitor_SMD:C_0402_1005Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C38,12p C0G,TBD,12p C0G,Capacitor_SMD:C_0402_1005Metric,0,0,Check passive library,DNP; optional low-frequency crystal circuit
+C39,12p C0G,TBD,12p C0G,Capacitor_SMD:C_0402_1005Metric,0,0,Check passive library,DNP; optional low-frequency crystal circuit
+C40,0.8p C0G,TBD,0.8p C0G,Capacitor_SMD:C_0402_1005Metric,1,5,Check passive library,Pad IDs checked; review drawing
+L3,3.9nH,Murata candidate,LQG15HS3N9S02D,Inductor_SMD:L_0402_1005Metric,1,5,50 reported; verify RF,Pad IDs checked; review drawing
+R30,0R RF LINK,TBD,0R RF LINK,Resistor_SMD:R_0402_1005Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C41,1.0p C0G,TBD,1.0p C0G,Capacitor_SMD:C_0402_1005Metric,1,5,Check passive library,Pad IDs checked; review drawing
+L4,2.7nH,TBD,2.7 nH 0402 RF,Inductor_SMD:L_0402_1005Metric,1,5,No stock evidence,Pad IDs checked; review drawing
+L5,3.9nH,Murata candidate,LQG15HS3N9S02D,Inductor_SMD:L_0402_1005Metric,1,5,Shared with L3,Pad IDs checked; review drawing
+Y1,YSX211SL 32 MHz CL 8 pF +/-10 ppm,YXC,YSX211SL 8 pF option; exact order code TBD,Crystal:Crystal_SMD_2016-4Pin_2.0x1.6mm,1,5,"30 reported; exact lot and purchase evidence TBD",Engineer-specified option; family pinout verified; stock and oscillator tests pending
+Y2,32.768kHz CL9pF,TBD,32.768 kHz 3215 9 pF,Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm,0,0,20 reported; optional,DNP; optional low-frequency crystal circuit
+AE1,2450AT18A100E,Johanson,2450AT18A100E,RF_Antenna:Johanson_2450AT18x100,1,5,30 reported,Pad IDs checked; review drawing
+U5,BMP581 (stock marking TBD),Bosch,BMP581 exact ordering code TBD,,1,5,4 reported; confirm reel ID and Fig. 32 land pattern,Land pattern TBD
+U6,LIS2DW12TR,ST,LIS2DW12TR,Package_LGA:LGA-12_2x2mm_P0.5mm,1,5,10 reported,Pad IDs checked; review drawing
+R50,4.7k,TBD,4.7k,Resistor_SMD:R_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+R51,4.7k,TBD,4.7k,Resistor_SMD:R_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+R52,10R,TBD,10R,Resistor_SMD:R_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C50,100n X7R,TBD,100n X7R,Capacitor_SMD:C_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C51,100n X7R,TBD,100n X7R,Capacitor_SMD:C_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C52,100n X7R,TBD,100n X7R,Capacitor_SMD:C_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C53,10u X5R,TBD,10u X5R,Capacitor_SMD:C_0805_2012Metric,1,5,Check passive library,Pad IDs checked; review drawing
+C54,100n X7R,TBD,100n X7R,Capacitor_SMD:C_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+R53,1.5k,TBD,1.5k,Resistor_SMD:R_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+D3,Green LED,TBD,Green LED,LED_SMD:LED_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+SW1,Tactile 3 x 4 x 2 mm,TBD,3 x 4 x 2 mm four-pin SMD tactile,,1,5,Stocked; measure pad geometry and map switch contacts,Land pattern TBD
+R54,10R,TBD,10R,Resistor_SMD:R_0603_1608Metric,1,5,Check passive library,Pad IDs checked; review drawing
+J3,SWD clip lands (provisional),PCB feature,"Six inline SWD lands, 2.54 mm",WingRev1:Pogo_1x06_P2.54mm_Provisional,0,0,Six-pin clip confirmed; 1.5 x 2.5 mm lands provisional,"Provisional; verify cable order, tip, edge offset and jaw clearance"

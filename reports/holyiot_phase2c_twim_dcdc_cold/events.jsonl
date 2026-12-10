@@ -1,0 +1,5 @@
+{"event": "start", "utc": "2026-12-10T10:23:47.907581+00:00", "build_id": "1914c199c0e4724988aac38743d58667ecc007a322b6988c6e7b192272a53f85"}
+{"event": "power_stage", "stage": "cold_check_connected", "utc": "2026-12-10T10:23:50.376295+00:00", "monotonic_ns": 64160620841200, "cycle": 0, "reset": 4, "boot_us": 61203002, "session": 3194042869, "device_id": "9F8829D773817271", "valid": 7}
+{"event": "power_stage", "stage": "cold_cycle_armed", "utc": "2026-12-10T10:23:50.376419+00:00", "monotonic_ns": 64160620957600, "cycle": 1}
+{"event": "power_stage", "stage": "cold_link_lost", "utc": "2026-12-10T10:24:49.320562+00:00", "monotonic_ns": 64219557963700, "cycle": 1}
+{"event": "power_stage", "stage": "cold_boot_verified", "utc": "2026-12-10T10:25:04.218271+00:00", "monotonic_ns": 64234453867100, "cycle": 1, "reset": 0, "boot_us": 3206481, "session": 2640126818, "device_id": "9F8829D773817271", "valid": 7}

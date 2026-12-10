@@ -70,6 +70,7 @@ def main():
     parser.add_argument("transcript", type=Path)
     parser.add_argument("--seconds", type=int, default=68)
     parser.add_argument("--readback-only", action="store_true")
+    parser.add_argument("--external-supply", action="store_true", help="disable probe target power")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--system-reset", action="store_true", help="Verify image and assert SYSRESETREQ")
     mode.add_argument("--cold", type=int, metavar="WAIT_S", help="Wait for target-only power cycle and attach without reset")
@@ -97,6 +98,9 @@ def main():
         try:
             if probe.JLINKARM_GetSN() != PROBE:
                 raise RuntimeError("Unexpected probe")
+            if args.external_supply:
+                command(probe, "SupplyPower = 0")
+                print("J-Link target power commanded off", file=log, flush=True)
             mv = target_mv(probe)
             print(f"J-Link {PROBE} VTref={mv} mV SWD=1000 kHz", file=log, flush=True)
             if not 3000 <= mv <= 3600:

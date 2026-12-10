@@ -1,0 +1,4 @@
+(sym_lib_table
+ (version 7)
+ (lib (name "WingRev1") (type "KiCad") (uri "${KIPRJMOD}/WingRev1.kicad_sym") (options "") (descr "Rev 1 review symbols"))
+)

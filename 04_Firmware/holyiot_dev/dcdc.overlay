@@ -1,0 +1,6 @@
+#include <zephyr/dt-bindings/regulator/nrf5x.h>
+
+/* Use only on modules with the specified external DC/DC network fitted. */
+&reg {
+	regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
+};

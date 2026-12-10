@@ -29,3 +29,24 @@ Thumbs.db
 # Keep evidence and release deliverables eligible for tracking.
 !/06_Verification/Test_Data/Raw/**
 !/08_Release/**
+
+# Secrets, machine configuration and generated files
+/.vscode/
+/.idea/
+**/.env.*
+!**/.env.example
+*.pem
+*.pfx
+*.p12
+*.key
+*.kicad_prl
+*.pyc
+/00_Project/Konnect_HTTP.toml
+
+# Local archives, supplied assets and scratch build copies
+/08_Release/Archive/
+/03_Hardware/KiCad/Rev1/WingRev1.3dshapes/CSP-USC16-TR.step
+/07_References/CSP-USC16-TR_Supplied.zip
+/07_References/Screenshot_*.jpg
+/05_Mechanical/Rev1_Enclosure/*_Cover.stl
+/tools/wing_otii_status.py

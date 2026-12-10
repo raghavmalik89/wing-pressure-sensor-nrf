@@ -1,5 +1,48 @@
 # Holyiot firmware progress
 
+## Phase 2C stability and power
+
+The validated baseline is `bd91e8c` on GitHub `main`, tagged
+`v0.2.0-holyiot-ble`. Phase 2C changes are local. Ten baseline full resets
+passed POST, advertising and GATT identity. The preserved fault-test
+capture shows first-attempt recovery of both sensors and a watchdog reset
+after an injected acquisition stall.
+
+The normal polling candidate is firmware 0.2.1 with no fault injection.
+A full system reset adopts the retained nRF52832 watchdog and boots without
+a second reset. The verified polling image uses 125,412 B flash and 45,376 B
+RAM. Its short stream received all 1,248 pressure and 2,503 acceleration
+samples in 25.032 s. All 59 RTT audit samples matched. The pressure and
+acceleration output rates remain approximately 50/100 Hz.
+
+The first cold check passed with debug closed and its leads still
+connected. Use the Otii Desktop recorder manually for power checkpoints.
+The quiet RTT firmware passed two BLE streams at 49.85/100.04 Hz in the
+first session, with zero missed deadlines, I²C errors and stream losses.
+The 30-minute BLE stream received all 89,732 pressure and 180,078
+samples at 49.851/100.045 Hz. No I2C errors, packet gaps or stream losses
+were recorded. The reconnect stream passed. All five cold boots
+are verified. The manual Otii export and bench tests of the opt-in DC/DC
+and BLE 2M builds are pending. See the [Phase 2C report](phase2c_optimisation.md)
+and [Otii procedure](holyiot_power_procedure.md).
+
+The TWIM runtime PM candidate `153176fb` passed flash readback and
+60 s streaming at 49.853/100.045 Hz, with zero I2C errors and stream
+gaps. Register snapshots show TWIM disabled between transactions.
+The recovery image `ea4a750d` remains archived. The operator reported
+12.719 mA at 3.30016 V standalone. Live DCDCEN readback was 0.
+DC/DC candidate 1914c199 programmed, read DCDCEN=1 and passed BLE.
+Standalone DC/DC current was 3.665 mA advertising and 3.847 mA
+streaming, with 15.737 s at zero volts during the cold cycle.
+
+The 30-minute release regression passed on archived image `1914c199`.
+The 1,800.031 s stream delivered 89,731 pressure and 180,073
+acceleration samples at 49.852 and 100.045 Hz. Zero communication
+errors, stream losses and malformed frames. The 15.046 s reconnect
+delivered 750 pressure and 1,504 acceleration samples.
+[Soak events](holyiot_phase2c_twim_dcdc_release/events.jsonl) |
+[Raw BLE notifications](../06_Verification/Test_Data/Raw/BLE_1914c199_release_soak.zip)
+
 ## Phase 2A/2B BLE connectivity and binary telemetry
 
 Bench test on 2026-12-10 (JST), Holyiot YJ-16013, firmware **0.2.0**.

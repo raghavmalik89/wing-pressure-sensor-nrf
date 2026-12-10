@@ -1,0 +1,11 @@
+J-Link 69660487 VTref=3317 mV SWD=1000 kHz
+Image verified SHA256=b9f5740372ebb1a9094f4c7b852131df37d299b35ba5b3b349ec3783f696fa5a
+Reset PC=0x00000964 vector=0x00000965
+0.047000 *** Booting nRF Connect SDK v3.4.0-99553055607b ***
+0.047000 *** Using Zephyr OS v4.4.0-bf801e4e3d19 ***
+0.047000 Holyiot YJ-16013 RTT0 start
+0.047000 BMP581 addr=0x46 reg=0x01 rc=-5
+0.047000 BMP581 addr=0x47 reg=0x01 id=0x50 match
+0.047000 LIS2DW12 addr=0x18 reg=0x0f rc=-5
+0.047000 LIS2DW12 addr=0x19 reg=0x0f id=0x44 match
+0.047000 ID matches BMP581=1 LIS2DW12=1

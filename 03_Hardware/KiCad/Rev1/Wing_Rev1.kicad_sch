@@ -1,0 +1,250 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "cbfbcc30-2394-5da0-a85b-10eadf4fc769")
+	(paper "A4")
+	(title_block
+		(title "Wing pressure sensor - drawing index")
+		(date "2026-12-03")
+		(rev "1.3")
+	)
+	(lib_symbols)
+	(text "External charging only. Disconnect the battery pack before charging."
+		(exclude_from_sim no)
+		(at 125 174 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+		)
+		(uuid "b0b58721-32ea-50bc-b47f-bf2cc60805c1")
+	)
+	(sheet
+		(at 48.26 133.35)
+		(size 152.4 16.51)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "106a3d27-011d-5584-a065-c8fc7e04f101")
+		(property "Sheetname" "04 - User interface, programming and test"
+			(at 125 131.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Sheetfile" "04_UI_Test.kicad_sch"
+			(at 125 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(instances
+			(project "Wing_Rev1"
+				(path "/cbfbcc30-2394-5da0-a85b-10eadf4fc769"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 48.26 69.85)
+		(size 152.4 16.51)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "304815ff-d8b3-530a-82b4-bfc7ca6823a2")
+		(property "Sheetname" "02 - MCU, clocks and RF"
+			(at 125 67.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Sheetfile" "02_MCU_RF.kicad_sch"
+			(at 125 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(instances
+			(project "Wing_Rev1"
+				(path "/cbfbcc30-2394-5da0-a85b-10eadf4fc769"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 48.26 38.1)
+		(size 152.4 16.51)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5f8655b9-3e37-53ef-b0f5-7fe4b8f66a1f")
+		(property "Sheetname" "01 - Battery power and monitoring"
+			(at 125 36.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Sheetfile" "01_Power.kicad_sch"
+			(at 125 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(instances
+			(project "Wing_Rev1"
+				(path "/cbfbcc30-2394-5da0-a85b-10eadf4fc769"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 48.26 161.29)
+		(size 152.4 16.51)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "777c9741-ffd3-54d6-9e74-2476e3d62cd4")
+		(property "Sheetname" "05 - USB-C charging and service access"
+			(at 48.26 160.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "05_Charge_Service.kicad_sch"
+			(at 48.26 179.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(instances
+			(project "Wing_Rev1"
+				(path "/cbfbcc30-2394-5da0-a85b-10eadf4fc769"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 48.26 101.6)
+		(size 152.4 16.51)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c4628f95-2683-57a7-b634-91ddade4b2f8")
+		(property "Sheetname" "03 - Pressure sensor and accelerometer"
+			(at 125 99.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Sheetfile" "03_Sensors.kicad_sch"
+			(at 125 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(instances
+			(project "Wing_Rev1"
+				(path "/cbfbcc30-2394-5da0-a85b-10eadf4fc769"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

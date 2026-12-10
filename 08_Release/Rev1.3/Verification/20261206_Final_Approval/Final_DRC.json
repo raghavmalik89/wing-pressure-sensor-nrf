@@ -1,0 +1,325 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-06T00:18:07",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "Wing_Rev1.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R60",
+                    "pos": {
+                        "x": 151.075,
+                        "y": 114.625
+                    },
+                    "uuid": "3e97e69d-8c8c-415a-b003-33f7038b38f4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C59",
+                    "pos": {
+                        "x": 141.75,
+                        "y": 108.775
+                    },
+                    "uuid": "4cf85341-70da-41e5-acaa-57c781de9839"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0402_1005Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C31",
+                    "pos": {
+                        "x": 117.325,
+                        "y": 111.875
+                    },
+                    "uuid": "67b0d97f-c62e-4f40-b261-c139bd2bcb8e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R65",
+                    "pos": {
+                        "x": 145.975,
+                        "y": 115.675
+                    },
+                    "uuid": "8f06b992-aca0-4b6e-b5b5-33305d2dfb4d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0805_2012Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C53",
+                    "pos": {
+                        "x": 126.125,
+                        "y": 113.85
+                    },
+                    "uuid": "c7a909b3-5b6f-4897-9ad5-7c2c50aa9a73"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'SOT-23' does not match copy in library 'Package_TO_SOT_SMD'",
+            "items": [
+                {
+                    "description": "Footprint U2",
+                    "pos": {
+                        "x": 135.3,
+                        "y": 120.55
+                    },
+                    "uuid": "c9fba299-53f9-477e-8d99-062b1b39d5d5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C52",
+                    "pos": {
+                        "x": 130.769999,
+                        "y": 110.2
+                    },
+                    "uuid": "d20d3b4b-6a42-482c-82ed-751358c428cd"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C50",
+                    "pos": {
+                        "x": 127.0,
+                        "y": 121.8
+                    },
+                    "uuid": "d4af7b34-2c8b-47e5-8b6a-a542a8d41cbf"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'LED_0603_1608Metric' does not match copy in library 'LED_SMD'",
+            "items": [
+                {
+                    "description": "Footprint D4",
+                    "pos": {
+                        "x": 158.2,
+                        "y": 120.95
+                    },
+                    "uuid": "e808e4ca-b8c8-4860-8e25-53550025fb5a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Text height out of range (rule 'Back legend text' min height 1.0000 mm; actual 0.8000 mm)",
+            "items": [
+                {
+                    "description": "Footprint text of TP23 (GND)",
+                    "pos": {
+                        "x": 151.775,
+                        "y": 107.25
+                    },
+                    "uuid": "4929494e-6e57-496e-b994-7c5cd9c4ab00"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (rule 'Back legend text' min height 1.0000 mm; actual 0.8000 mm)",
+            "items": [
+                {
+                    "description": "Footprint text of TP22 (CHG_TS)",
+                    "pos": {
+                        "x": 142.15,
+                        "y": 107.175
+                    },
+                    "uuid": "71b96d10-a7cd-4dd4-83c0-d1ebc55f57e5"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Polygon on B.Silkscreen",
+                    "pos": {
+                        "x": 109.832636,
+                        "y": 102.723192
+                    },
+                    "uuid": "e50cf0d6-6b61-497f-aa8e-89fe989d03f8"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of TP11 (SCL)",
+                    "pos": {
+                        "x": 123.975,
+                        "y": 115.1
+                    },
+                    "uuid": "f32e189c-c99b-408c-9324-a520d067e5dc"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of TP10 (SDA)",
+                    "pos": {
+                        "x": 121.325,
+                        "y": 114.9
+                    },
+                    "uuid": "90804344-e626-4822-9d66-27e51747ff5b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of TP21 (UART_RX)",
+                    "pos": {
+                        "x": 129.0,
+                        "y": 113.075
+                    },
+                    "uuid": "62113d4f-9112-4d20-bfec-b90f371eaed9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of TP22 (CHG_TS)",
+                    "pos": {
+                        "x": 142.15,
+                        "y": 107.175
+                    },
+                    "uuid": "71b96d10-a7cd-4dd4-83c0-d1ebc55f57e5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of TP20 (UART_TX)",
+                    "pos": {
+                        "x": 126.55,
+                        "y": 113.225
+                    },
+                    "uuid": "244eb3ef-b993-4691-912c-7b493642fdd1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of TP7 (GND)",
+                    "pos": {
+                        "x": 118.875,
+                        "y": 114.975
+                    },
+                    "uuid": "d032a606-c005-4ba0-b9be-aa4f09e97fda"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "comment": "",
+            "description": "Footprint 'JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal' does not match copy in library 'Connector_JST'",
+            "excluded": true,
+            "items": [
+                {
+                    "description": "Footprint J2",
+                    "pos": {
+                        "x": 145.25,
+                        "y": 121.45
+                    },
+                    "uuid": "27ebfb53-144f-4bc7-b530-1d82eb71a753"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        }
+    ]
+}

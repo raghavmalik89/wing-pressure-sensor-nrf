@@ -5,6 +5,7 @@
 
 void wing_ble_start(const struct wing_info *info, uint16_t pressure_hz, uint16_t accel_hz);
 void wing_ble_sample(bool acceleration, uint32_t sequence, uint64_t us, const uint8_t raw[6]);
+uint32_t wing_ble_progress(bool *active);
 void wing_ble_health(const struct wing_diagnostics *diag);
 
 #endif

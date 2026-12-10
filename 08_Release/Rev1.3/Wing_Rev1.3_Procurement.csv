@@ -1,0 +1,43 @@
+﻿Ref,Description,Quantity per PCB (external charge),Manufacturer,MPN or selection,LCSC part number,Package / footprint,Inventory evidence and quantity,Required purchase qty per PCB,Native DNP,External charge disposition,Charger variant (unreleased),Approved alternatives,Procurement group
+AE1,2450AT18A100E,1,Johanson Technology,2450AT18A100E,C89334,Johanson_2450AT18x100,30 reported; count TBD,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"
+C3,2.2u 16V,1,TBD,2.2u 16V,TBD,C_0805_2012Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C4,2.2u 16V,1,TBD,2.2u 16V,TBD,C_0805_2012Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C30,100n X7R,1,TBD,100n X7R,TBD,C_0402_1005Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C31,100n X7R,1,TBD,100n X7R,TBD,C_0402_1005Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C32,4.7u X5R,1,TBD,4.7u X5R,TBD,C_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C33,100n X7R,1,TBD,100n X7R,TBD,C_0402_1005Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C34,100p C0G,1,TBD,100p C0G,TBD,C_0402_1005Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C35,1u X7R,1,TBD,1u X7R,TBD,C_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C36,12p C0G,1,TBD,12p C0G,TBD,C_0402_1005Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C37,12p C0G,1,TBD,12p C0G,TBD,C_0402_1005Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C40,0.8p C0G,1,TBD,0.8p C0G,TBD,C_0402_1005Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C41,1.0p C0G,1,TBD,1.0p C0G,TBD,C_0402_1005Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C50,100n X7R,1,TBD,100n X7R,TBD,C_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C51,100n X7R,1,TBD,100n X7R,TBD,C_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C52,100n X7R,1,TBD,100n X7R,TBD,C_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C53,10u X5R,1,TBD,10u X5R,TBD,C_0805_2012Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C54,100n X7R,1,TBD,100n X7R,TBD,C_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+C59,100n X7R,1,TBD,100n X7R; MPN TBD,TBD,C_0603_1608Metric,TBD,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+D3,Green LED,1,TBD,Green LED,TBD,LED_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+J2,SM02B-SRSS-TB,1,JST footprint reference; actual stock maker TBD,SM02B-SRSS-TB candidate,TBD,JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal,Stock reported; count and harness polarity TBD,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"
+JP2,0R AMMETER,1,TBD,0R AMMETER,TBD,R_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+L1,10uH,1,TBD,10 uH 0603,TBD,L_0603_1608Metric,20 reported; verify current rating,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"
+L2,15nH,1,Murata candidate,LQG15HN15NJ02D,TBD,L_0402_1005Metric,50 reported,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"
+L3,3.9nH,1,Murata candidate,LQG15HS3N9S02D,TBD,L_0402_1005Metric,50 reported; verify RF,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"
+L4,2.7nH,1,TBD,2.7 nH 0402 RF,TBD,L_0402_1005Metric,No stock evidence,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+L5,3.9nH,1,Murata candidate,LQG15HS3N9S02D,TBD,L_0402_1005Metric,Shared with L3,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"
+PACK,Battery pack with mating harness,1,EEMB reported; label TBD,"602030 3.7 V, 300 mAh; exact pack and protection TBD",TBD,Off-board,One pack reported; protection TBD,TBD (count/qualify stock; plan up to 1),N/A,Fit,Fit,None approved,"Reported stock, not credited"
+R9,1M 1%,1,TBD,1 MOhm 1% 0603,TBD,R_0603_1608Metric,Check passive library; same as R10,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+R10,1M 1%,1,TBD,1 MOhm 1% 0603,TBD,R_0603_1608Metric,Same as R9,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+R30,0R RF LINK,1,TBD,0R RF LINK,TBD,R_0402_1005Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+R50,4.7k,1,TBD,4.7k,TBD,R_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+R51,4.7k,1,TBD,4.7k,TBD,R_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+R52,10R,1,TBD,10R,TBD,R_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+R53,1.5k,1,TBD,1.5k,TBD,R_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+R54,10R,1,TBD,10R,TBD,R_0603_1608Metric,Check passive library,TBD (plan 1 unless approved stock is found),No,Fit,Fit,None approved,Source or verify inventory
+SW1,Tactile 3 x 4 x 2 mm,1,TBD,Stock four-terminal switch; MPN TBD,TBD,SW_Tactile_3.50x3.00mm_4Pad,One physical sample checked,0,No,Fit,Fit,None approved,Physically confirmed stock
+U2,MCP1700T-3002E/TT,1,Microchip,MCP1700T-3002E/TT,C62244,SOT-23,30 reported; count TBD,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"
+U4,nRF52832-QFAA-R,1,Nordic Semiconductor,nRF52832-QFAA-R,C77540,QFN-48-1EP_6x6mm_P0.4mm_EP4.6x4.6mm,10 reported; count and build code TBD,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"
+U5,BMP581 (stock marking TBD),1,Bosch Sensortec,BMP581; reel code TBD,TBD,Bosch_BMP581_2x2mm,4 reported; identity and count TBD,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"
+U6,LIS2DW12TR,1,STMicroelectronics,LIS2DW12TR,C189624,LGA-12_2x2mm_P0.5mm,10 reported; count TBD,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"
+Y1,"YSX211SL 32 MHz, CL 8 pF, +/-10 ppm",1,YXC,YSX211SL 8 pF option; exact order code TBD,TBD,Crystal_SMD_2016-4Pin_2.0x1.6mm,30 reported; identity and count TBD,TBD (count/qualify stock; plan up to 1),No,Fit,Fit,None approved,"Reported stock, not credited"

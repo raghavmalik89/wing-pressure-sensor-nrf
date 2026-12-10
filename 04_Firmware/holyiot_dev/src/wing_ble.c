@@ -10,7 +10,7 @@
 
 #define UUID_ENCODE(id) BT_UUID_128_ENCODE(id, WING_UUID_BASE, 0x42a1, 0x8bc9, 0x09735fcb7210)
 #define UUID(id) BT_UUID_DECLARE_128(UUID_ENCODE(id))
-#define STORED_SIZE 18
+#define STORED_SIZE 14
 #define PAYLOAD_MAX (WING_MAX_MTU - 3)
 #define BATCH_FRAMES ((PAYLOAD_MAX - WING_HEADER_SIZE) / WING_SAMPLE_SIZE)
 
@@ -20,6 +20,8 @@ static const struct bt_data adv[] = {
 };
 static struct bt_data scan_response;
 static struct k_spinlock guard;
+static atomic_t heartbeat;
+K_SEM_DEFINE(transport_wake, 0, 1);
 static struct wing_info info;
 static struct wing_config config;
 static struct wing_diagnostics health;
@@ -32,12 +34,14 @@ static uint32_t total_overflows, boundary_discarded, stream_start[2];
 static enum wing_stream stream;
 static uint64_t cutoff, next_batch;
 static bool opening;
+static uint32_t start_polls[2];
+static int64_t stream_started_us;
 static k_tid_t acquisition_thread;
 
 struct fifo {
 	uint8_t (*data)[STORED_SIZE];
 	uint16_t capacity, head, count;
-	uint32_t latest, enqueued, sent, lost;
+	uint32_t head_sequence, latest, enqueued, sent, lost;
 };
 
 static uint8_t pressure_data[250][STORED_SIZE];
@@ -51,6 +55,7 @@ static void pop(struct fifo *q)
 {
 	q->head = (q->head + 1) % q->capacity;
 	q->count--;
+	q->head_sequence++;
 }
 
 void wing_ble_sample(bool acceleration, uint32_t sequence, uint64_t us, const uint8_t raw[6])
@@ -67,10 +72,16 @@ void wing_ble_sample(bool acceleration, uint32_t sequence, uint64_t us, const ui
 				q->lost++;
 			}
 		}
+		/* Successful acquisitions have consecutive sequence numbers. A
+		 * closed drain never shares its queue with the next stream.
+		 */
+		if (q->count == 0) {
+			q->head_sequence = sequence;
+		}
 		uint8_t *record = q->data[(q->head + q->count) % q->capacity];
 		sys_put_le64(us, record);
-		sys_put_le32(sequence, record + 8);
-		memcpy(record + 12, raw, 6);
+
+		memcpy(record + 8, raw, 6);
 		q->count++;
 		if (stream == WING_STREAMING) {
 			q->enqueued++;
@@ -85,6 +96,15 @@ void wing_ble_health(const struct wing_diagnostics *diag)
 
 	health = *diag;
 	k_spin_unlock(&guard, key);
+}
+
+uint32_t wing_ble_progress(bool *active)
+{
+	k_spinlock_key_t key = k_spin_lock(&guard);
+
+	*active = peer != NULL && stream != WING_STOPPED;
+	k_spin_unlock(&guard, key);
+	return (uint32_t)atomic_get(&heartbeat);
 }
 
 static void header(uint8_t *buf, uint8_t type, uint8_t flags, uint32_t seq,
@@ -244,7 +264,10 @@ static ssize_t control(struct bt_conn *conn, const struct bt_gatt_attr *attr,
 		generation++;
 		opening = true;
 		cutoff = 0;
-		next_batch = wing_now_us() + (uint64_t)config.batch_ms * 1000;
+		start_polls[0] = health.pressure.status_polls;
+		start_polls[1] = health.accel.status_polls;
+		stream_started_us = wing_now_us();
+		next_batch = stream_started_us + (uint64_t)config.batch_ms * 1000;
 		stream = WING_STREAMING;
 	} else if (cmd == WING_STOP && stream == WING_STREAMING) {
 		stream = WING_DRAINING;
@@ -252,6 +275,7 @@ static ssize_t control(struct bt_conn *conn, const struct bt_gatt_attr *attr,
 		result = BT_GATT_ERR(BT_ATT_ERR_VALUE_NOT_ALLOWED);
 	}
 	k_spin_unlock(&guard, key);
+	k_sem_give(&transport_wake);
 	return result;
 }
 
@@ -264,6 +288,7 @@ static void connected(struct bt_conn *conn, uint8_t err)
 		peer = bt_conn_ref(conn);
 	}
 	k_spin_unlock(&guard, key);
+	k_sem_give(&transport_wake);
 	if (!err) {
 		struct bt_conn_info ci;
 
@@ -284,12 +309,19 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 	struct bt_conn *old = peer;
 
 	peer = NULL;
+	if (stream != WING_STOPPED) {
+		for (size_t i = 0; i < ARRAY_SIZE(queues); i++) {
+			boundary_discarded += queues[i].count;
+			queues[i].head = queues[i].count = 0;
+		}
+	}
 	stream = WING_STOPPED;
 	generation++;
 	k_spin_unlock(&guard, key);
 	if (old) {
 		bt_conn_unref(old);
 	}
+	k_sem_give(&transport_wake);
 	printk("BLE disconnected reason=%u\n", reason);
 }
 
@@ -303,6 +335,13 @@ static void data_length(struct bt_conn *conn, struct bt_conn_le_data_len_info *l
 	printk("BLE data_length tx=%u rx=%u\n", len->tx_max_len, len->rx_max_len);
 }
 
+#ifdef CONFIG_BT_AUTO_PHY_PERIPHERAL_2M
+static void phy_updated(struct bt_conn *conn, struct bt_conn_le_phy_info *phy)
+{
+	printk("BLE PHY tx=%u rx=%u\n", phy->tx_phy, phy->rx_phy);
+}
+#endif
+
 static void mtu_changed(struct bt_conn *conn, uint16_t tx, uint16_t rx)
 {
 	printk("BLE MTU tx=%u rx=%u\n", tx, rx);
@@ -311,6 +350,9 @@ static void mtu_changed(struct bt_conn *conn, uint16_t tx, uint16_t rx)
 BT_CONN_CB_DEFINE(connection_callbacks) = {
 	.connected = connected, .disconnected = disconnected,
 	.le_param_updated = parameters, .le_data_len_updated = data_length,
+#ifdef CONFIG_BT_AUTO_PHY_PERIPHERAL_2M
+	.le_phy_updated = phy_updated,
+#endif
 };
 static struct bt_gatt_cb gatt_callbacks = { .att_mtu_updated = mtu_changed };
 
@@ -354,9 +396,9 @@ static void prepare_frame(struct pending_frame *out, uint16_t mtu, uint64_t now)
 			if (time > end || time - base > UINT32_MAX) {
 				break;
 			}
-			memcpy(to, record + 8, 4);
+			sys_put_le32(q->head_sequence, to);
 			sys_put_le32(time - base, to + 4);
-			memcpy(to + 8, record + 12, 6);
+			memcpy(to + 8, record + 8, 6);
 			pop(q);
 			out->count++;
 		}
@@ -396,6 +438,7 @@ static void ble_worker(void *a, void *b, void *c)
 	bt_gatt_cb_register(&gatt_callbacks);
 	scan_response = (struct bt_data)BT_DATA(BT_DATA_NAME_COMPLETE, info.name, strlen(info.name));
 	for (;;) {
+		atomic_inc(&heartbeat);
 		k_spinlock_key_t key = k_spin_lock(&guard);
 		struct bt_conn *conn = peer ? bt_conn_ref(peer) : NULL;
 		bool start_advertising = !conn && !advertising;
@@ -410,7 +453,7 @@ static void ble_worker(void *a, void *b, void *c)
 				k_spin_unlock(&guard, key);
 				printk("BLE advertising %s\n", info.name);
 			}
-			k_msleep(250);
+			k_sem_take(&transport_wake, (!rc || rc == -EALREADY) ? K_FOREVER : K_MSEC(250));
 			continue;
 		}
 		if (conn) {
@@ -436,6 +479,8 @@ static void ble_worker(void *a, void *b, void *c)
 			if (notify) {
 				rc = bt_gatt_notify(conn, pending.attr, pending.bytes, pending.length);
 				bool completed = false;
+				uint32_t pressure_polls = 0, accel_polls = 0;
+				int64_t duration_us = 0;
 				key = k_spin_lock(&guard);
 				if (epoch == generation) {
 					if (!rc) {
@@ -445,6 +490,9 @@ static void ble_worker(void *a, void *b, void *c)
 						if (pending.final) {
 							stream = WING_STOPPED;
 							completed = true;
+							pressure_polls = health.pressure.status_polls - start_polls[0];
+							accel_polls = health.accel.status_polls - start_polls[1];
+							duration_us = wing_now_us() - stream_started_us;
 						}
 						pending = (struct pending_frame){0};
 					} else {
@@ -453,6 +501,8 @@ static void ble_worker(void *a, void *b, void *c)
 				}
 				k_spin_unlock(&guard, key);
 				if (completed) {
+					printk("BLE status_polls pressure=%u accel=%u duration_us=%lld\n",
+					       pressure_polls, accel_polls, duration_us);
 					size_t acquisition_unused, ble_unused;
 
 					if (!k_thread_stack_space_get(acquisition_thread, &acquisition_unused) &&
@@ -464,7 +514,19 @@ static void ble_worker(void *a, void *b, void *c)
 			}
 			bt_conn_unref(conn);
 		}
-		k_msleep(8);
+		key = k_spin_lock(&guard);
+		bool active = peer != NULL && stream != WING_STOPPED;
+		bool work = pending.length || opening || cutoff || stream == WING_DRAINING;
+		int64_t remaining_us = active ? (int64_t)next_batch - wing_now_us() : 0;
+		k_spin_unlock(&guard, key);
+
+		if (!active) {
+			k_sem_take(&transport_wake, K_FOREVER);
+		} else if (work) {
+			k_sem_take(&transport_wake, K_MSEC(8));
+		} else {
+			k_sem_take(&transport_wake, K_USEC(MAX(1, remaining_us)));
+		}
 	}
 }
 K_THREAD_STACK_DEFINE(ble_stack, 1792);

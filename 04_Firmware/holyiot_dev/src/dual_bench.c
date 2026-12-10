@@ -7,11 +7,34 @@
 
 #ifdef CONFIG_BT
 #include "wing_ble.h"
+#include "wing_supervision.h"
 #define WINDOW_MS 0
 #else
 #define WINDOW_MS 128000
 #endif
 #define POLL_MS 2
+
+#ifdef WING_IDLE_AUDIT
+#include <hal/nrf_clock.h>
+#include <hal/nrf_power.h>
+#include <hal/nrf_twim.h>
+
+static void report_idle(int64_t now, k_thread_runtime_stats_t *previous)
+{
+	k_thread_runtime_stats_t current;
+	const NRF_TWIM_Type *twim = (const NRF_TWIM_Type *)DT_REG_ADDR(DT_NODELABEL(i2c0));
+
+	if (k_thread_runtime_stats_cpu_get(0, &current) != 0) {
+		return;
+	}
+	printk("idle_audit uptime_ms=%lld idle_ticks=%llu all_ticks=%llu "
+	       "twim_enable=0x%x hfclkstat=0x%x dcdcen=%u\n",
+	       now, current.idle_cycles - previous->idle_cycles,
+	       current.execution_cycles - previous->execution_cycles,
+	       twim->ENABLE, NRF_CLOCK->HFCLKSTAT, NRF_POWER->DCDCEN);
+	*previous = current;
+}
+#endif
 
 struct sampler {
 	struct i2c_dt_spec bus;
@@ -20,6 +43,9 @@ struct sampler {
 	uint32_t features, fault;
 	int64_t next_poll, last_ready;
 	struct wing_sensor_health *health;
+#ifdef CONFIG_BT
+	struct wing_recovery recovery;
+#endif
 };
 
 static struct sampler pressure = {
@@ -34,6 +60,18 @@ static struct sampler acceleration = {
 
 int configure_pressure(void);
 
+static void sample_failure(struct sampler *s, int64_t now, struct wing_diagnostics *diag)
+{
+	s->health->i2c_errors++;
+	diag->valid &= ~s->features;
+	diag->faults |= s->fault;
+#ifdef CONFIG_BT
+	if (++s->recovery.consecutive_errors >= 3) {
+		wing_recovery_schedule(&s->recovery, s->health, now);
+	}
+#endif
+}
+
 static void poll_sample(struct sampler *s, int64_t now, struct wing_diagnostics *diag)
 {
 	struct wing_sensor_health *h = s->health;
@@ -46,10 +84,13 @@ static void poll_sample(struct sampler *s, int64_t now, struct wing_diagnostics 
 	int64_t skipped = (now - s->next_poll) / POLL_MS;
 	s->next_poll += POLL_MS * (skipped + 1);
 	h->deadline_misses += skipped;
-	if (i2c_reg_read_byte_dt(&s->bus, 0x27, &status) != 0) {
-		h->i2c_errors++;
-		diag->valid &= ~s->features;
-		diag->faults |= s->fault;
+	bool failed = false;
+#ifdef CONFIG_BT
+	h->status_polls++;
+	failed = wing_test_sensor_failure(s->tag == 'A', now);
+#endif
+	if (failed || i2c_reg_read_byte_dt(&s->bus, 0x27, &status) != 0) {
+		sample_failure(s, now, diag);
 		return;
 	}
 	if (!(status & BIT(0))) {
@@ -68,24 +109,35 @@ static void poll_sample(struct sampler *s, int64_t now, struct wing_diagnostics 
 	s->last_ready = stamp;
 
 	if (i2c_burst_read_dt(&s->bus, s->data_reg, raw, sizeof(raw)) != 0) {
-		h->i2c_errors++;
 		h->failed_reads++;
-		diag->valid &= ~s->features;
-		diag->faults |= s->fault;
+		sample_failure(s, now, diag);
 		return;
 	}
+#ifdef WING_POWER_POLL
+	/* Sleep until before the next expected conversion. Keep 2 ms polling
+	 * inside the guard window. Timestamp the observed ready event as before.
+	 */
+	int64_t period_ms = 1000 / h->actual_hz;
+	int64_t guard_ms = s->tag == 'A' ? 4 : 5;
+
+	s->next_poll = MAX(s->next_poll, now + period_ms - guard_ms);
+#endif
 	h->samples++;
 	h->last_sample_us = stamp;
 	diag->valid |= s->features;
 #ifdef CONFIG_BT
+	s->recovery.consecutive_errors = 0;
+	s->recovery.restarts_without_sample = 0;
+	diag->faults &= ~s->fault;
 	wing_ble_sample(s->tag == 'A', h->samples, stamp, raw);
-#ifndef WING_VERBOSE_RTT
+#if !defined(WING_VERBOSE_RTT) && !defined(WING_QUIET_RTT)
 	if (h->samples % 64 != 0) {
 		return;
 	}
 #endif
 #endif
 
+#ifndef WING_QUIET_RTT
 	if (s->tag == 'P') {
 		struct wing_pressure_sample record = {
 			h->samples, stamp, sys_get_le24(raw), sys_get_le24(raw + 3)
@@ -100,6 +152,7 @@ static void poll_sample(struct sampler *s, int64_t now, struct wing_diagnostics 
 		printk("A %llu %lld %d %d %d\n", record.sequence, record.timestamp_us,
 		       record.x, record.y, record.z);
 	}
+#endif
 }
 
 static void report(const struct sampler *s)
@@ -133,10 +186,16 @@ static bool configure_acceleration(void)
 static void check_progress(struct sampler *s, int64_t start_us, struct wing_diagnostics *diag)
 {
 	int64_t last = MAX(start_us, s->health->last_sample_us);
+#ifdef CONFIG_BT
+	last = MAX(last, s->recovery.last_restart_us);
+#endif
 
 	if (s->health->available && diag->acquisition_heartbeat_us - last >= 100000) {
 		diag->valid &= ~s->features;
 		diag->faults |= s->fault;
+#ifdef CONFIG_BT
+		wing_recovery_schedule(&s->recovery, s->health, diag->uptime_ms);
+#endif
 	}
 }
 
@@ -177,16 +236,30 @@ void run_acquisition(struct wing_diagnostics *diag, const struct wing_info *info
 	       diag->faults ? "DEGRADED" : "READY", diag->enabled, diag->faults,
 	       diag->pressure.actual_hz, diag->accel.actual_hz);
 
+#ifndef CONFIG_BT
 	k_msleep(3000);
+#endif
 	int64_t start = k_uptime_get();
 #ifdef CONFIG_BT
 	int64_t end = INT64_MAX;
 	int64_t health_update = start;
 	wing_ble_health(diag);
 	wing_ble_start(info, diag->pressure.actual_hz, diag->accel.actual_hz);
+	int watchdog_rc = wing_watchdog_start();
+	bool watchdog_ready = watchdog_rc == 0;
+
+	printk("watchdog setup rc=%d reset=0x%08x\n", watchdog_rc, diag->reset_reason);
+	if (!watchdog_ready) {
+		diag->faults |= WING_FAULT_WATCHDOG;
+	}
 #else
 	int64_t end = start + WINDOW_MS;
 	ARG_UNUSED(info);
+#endif
+#ifdef WING_IDLE_AUDIT
+	int64_t next_idle_report = start + 10000;
+	k_thread_runtime_stats_t idle_previous = {0};
+	(void)k_thread_runtime_stats_cpu_get(0, &idle_previous);
 #endif
 	int64_t next_battery = start;
 	int64_t start_us = wing_now_us();
@@ -214,13 +287,38 @@ void run_acquisition(struct wing_diagnostics *diag, const struct wing_info *info
 		}
 		diag->state = diag->faults ? WING_DEGRADED : WING_RUNNING;
 #ifdef CONFIG_BT
+		if (wing_recovery_service(&pressure.recovery, pressure.health,
+					  &pressure.bus, false, now)) {
+			pressure.next_poll = now + POLL_MS;
+			pressure.last_ready = -1;
+		}
+		if (wing_recovery_service(&acceleration.recovery, acceleration.health,
+					  &acceleration.bus, true, now)) {
+			acceleration.next_poll = now + POLL_MS;
+			acceleration.last_ready = -1;
+		}
+		if (watchdog_ready && !wing_watchdog_service(now)) {
+			diag->faults |= WING_FAULT_WATCHDOG;
+		}
 		if (now >= health_update) {
 			wing_ble_health(diag);
 			health_update = now + 100;
 		}
 #endif
-		int64_t wake = MIN(pressure_ok ? pressure.next_poll : end,
-				   accel_ok ? acceleration.next_poll : end);
+#ifdef WING_IDLE_AUDIT
+		if (now >= next_idle_report) {
+			report_idle(now, &idle_previous);
+			next_idle_report += 10000;
+		}
+#endif
+		int64_t wake = MIN(pressure.health->available ? pressure.next_poll : end,
+				   acceleration.health->available ? acceleration.next_poll : end);
+#ifdef CONFIG_BT
+		wake = MIN(wake, now + 100);
+		wake = MIN(wake, pressure.recovery.pending ? pressure.recovery.due_ms : end);
+		wake = MIN(wake, acceleration.recovery.pending ? acceleration.recovery.due_ms : end);
+		wake = MAX(wake, now + 1);
+#endif
 		k_sleep(K_TIMEOUT_ABS_MS(wake));
 	}
 	printk("dual_end elapsed_ms=%lld\n", k_uptime_get() - start);

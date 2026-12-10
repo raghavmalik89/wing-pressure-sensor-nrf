@@ -1,0 +1,109 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-06T00:18:35",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/cbfbcc30-2394-5da0-a85b-10eadf4fc769",
+            "violations": []
+        },
+        {
+            "path": "/01 - Battery power and monitoring/",
+            "uuid_path": "/cbfbcc30-2394-5da0-a85b-10eadf4fc769/5f8655b9-3e37-53ef-b0f5-7fe4b8f66a1f",
+            "violations": []
+        },
+        {
+            "path": "/02 - MCU, clocks and RF/",
+            "uuid_path": "/cbfbcc30-2394-5da0-a85b-10eadf4fc769/304815ff-d8b3-530a-82b4-bfc7ca6823a2",
+            "violations": [
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U4 Pin 37 [P0.25, Bidirectional, Line]",
+                            "pos": {
+                                "x": 105.41,
+                                "y": 158.75
+                            },
+                            "uuid": "bd6b3be8-ba9a-4e3f-b24c-7abdf9bd3704"
+                        },
+                        {
+                            "description": "Symbol FLG1 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 142.24,
+                                "y": 119.38
+                            },
+                            "uuid": "342dc353-3bff-4e5f-ab1c-231faca3ff50"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U4 Pin 38 [P0.26, Bidirectional, Line]",
+                            "pos": {
+                                "x": 110.49,
+                                "y": 158.75
+                            },
+                            "uuid": "dccd7a9d-a049-4a89-afc5-6f131b99db8c"
+                        },
+                        {
+                            "description": "Symbol FLG1 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 142.24,
+                                "y": 119.38
+                            },
+                            "uuid": "342dc353-3bff-4e5f-ab1c-231faca3ff50"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/03 - Pressure sensor and accelerometer/",
+            "uuid_path": "/cbfbcc30-2394-5da0-a85b-10eadf4fc769/c4628f95-2683-57a7-b634-91ddade4b2f8",
+            "violations": []
+        },
+        {
+            "path": "/04 - User interface, programming and test/",
+            "uuid_path": "/cbfbcc30-2394-5da0-a85b-10eadf4fc769/106a3d27-011d-5584-a065-c8fc7e04f101",
+            "violations": []
+        },
+        {
+            "path": "/05 - USB-C charging and service access/",
+            "uuid_path": "/cbfbcc30-2394-5da0-a85b-10eadf4fc769/777c9741-ffd3-54d6-9e74-2476e3d62cd4",
+            "violations": []
+        }
+    ],
+    "source": "Wing_Rev1.kicad_sch"
+}

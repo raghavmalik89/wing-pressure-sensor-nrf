@@ -4,12 +4,20 @@ param(
     [switch]$AdcDiagnostic,
     [switch]$Ble,
     [switch]$BleVerbose,
+    [switch]$QuietRtt,
+    [switch]$Dcdc,
+    [switch]$IdleAudit,
+    [switch]$TwimPm,
+    [switch]$Ble2M,
+    [switch]$PowerPoll,
+    [switch]$FaultTest,
     [string]$Sdk = 'C:\ncs\v3.4.0',
     [string]$Bundle = 'C:\ncs\toolchains\dcbdc366a1'
 )
 $ErrorActionPreference = 'Stop'
 if (([int]$ProbeOnly.IsPresent + [int]$AdcDiagnostic.IsPresent + [int]$Ble.IsPresent) -gt 1) { throw "Select one build profile." }
-if ($BleVerbose -and !$Ble) { throw "BleVerbose requires Ble." }
+if (($BleVerbose -or $QuietRtt -or $Dcdc -or $IdleAudit -or $TwimPm -or $Ble2M -or $FaultTest -or $PowerPoll) -and !$Ble) { throw "BleVerbose, QuietRtt, Dcdc, IdleAudit, TwimPm, Ble2M, PowerPoll and FaultTest require Ble." }
+if ($BleVerbose -and $QuietRtt) { throw "Select either BleVerbose or QuietRtt." }
 $settings = Get-Content -Raw -LiteralPath "$Bundle\environment.json" | ConvertFrom-Json
 foreach ($item in $settings.env_vars) {
     $value = if ($item.type -eq 'string') { $item.value } else {
@@ -49,9 +57,26 @@ if ($Ble) {
     $extra = (Join-Path $source 'ble.conf').Replace('\', '/')
     $bleOverlay = (Join-Path $source 'ble.overlay').Replace('\', '/')
     $options[2] += ";$bleOverlay"
-    $options += "-DEXTRA_CONF_FILE=$extra", "-DWING_VERBOSE_RTT=$BleVerbose"
+    if ($Dcdc) {
+        Copy-Item "$PSScriptRoot/dcdc.overlay" $source -Force
+        $dcdcOverlay = (Join-Path $source "dcdc.overlay").Replace('\', '/')
+        $options[2] += ";$dcdcOverlay"
+    }
+    $idleAuditConf = if ($IdleAudit) { 'y' } else { 'n' }
+    $twimPmConf = if ($TwimPm) { 'y' } else { 'n' }
+    $options += "-DWING_IDLE_AUDIT=$IdleAudit", "-DCONFIG_THREAD_RUNTIME_STATS=$idleAuditConf"
+    $options += "-DCONFIG_PM_DEVICE=$twimPmConf", "-DCONFIG_PM_DEVICE_RUNTIME=$twimPmConf", "-DCONFIG_PM_DEVICE_RUNTIME_DEFAULT_ENABLE=n"
+    if ($TwimPm) {
+        Copy-Item "$PSScriptRoot/twim_pm.overlay" $source -Force
+        $twimPmOverlay = (Join-Path $source 'twim_pm.overlay').Replace('\', '/')
+        $options[2] += ";$twimPmOverlay"
+    }
+    $phy2m = if ($Ble2M) { 'y' } else { 'n' }
+    $options += "-DCONFIG_BT_CTLR_PHY_2M=$phy2m", "-DCONFIG_BT_AUTO_PHY_PERIPHERAL_2M=$phy2m"
+    $rtt = if ($BleVerbose) { 4096 } else { 1024 }
+    $options += "-DEXTRA_CONF_FILE=$extra", "-DWING_VERBOSE_RTT=$BleVerbose", "-DWING_QUIET_RTT=$QuietRtt", "-DCONFIG_SEGGER_RTT_BUFFER_SIZE_UP=$rtt", "-DWING_FAULT_TEST=$FaultTest", "-DWING_POWER_POLL=$PowerPoll"
 } else {
-    $options += '-DEXTRA_CONF_FILE='
+    $options += '-DEXTRA_CONF_FILE=', '-DCONFIG_SEGGER_RTT_BUFFER_SIZE_UP=4096'
 }
 Push-Location $Sdk
 try {
