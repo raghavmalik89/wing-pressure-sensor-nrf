@@ -1,0 +1,31 @@
+#ifndef WING_PROTOCOL_H
+#define WING_PROTOCOL_H
+
+/* Wire values only. Encode fields explicitly in little-endian order. */
+#define WING_UUID_BASE 0x31d7
+#define WING_UUID_TAIL 0x42a1, 0x8bc9, 0x09735fcb7210
+#define WING_UUID_SERVICE 0x67fd9100
+#define WING_UUID_INFO    0x67fd9101
+#define WING_UUID_DATA    0x67fd9102
+#define WING_UUID_DIAG    0x67fd9103
+#define WING_UUID_CONFIG  0x67fd9104
+#define WING_UUID_CONTROL 0x67fd9105
+
+#define WING_WIRE_MAJOR 1
+#define WING_WIRE_MINOR 0
+#define WING_HEADER_SIZE 24
+#define WING_SAMPLE_SIZE 14
+#define WING_DIAG_WORDS 25
+#define WING_DIAG_SIZE (4 * WING_DIAG_WORDS)
+#define WING_MIN_MTU (3 + WING_HEADER_SIZE + WING_DIAG_SIZE)
+#define WING_MAX_MTU 247
+#define WING_FLAG_FINAL 1
+
+enum wing_message {
+	WING_MSG_INFO = 1, WING_MSG_PRESSURE, WING_MSG_ACCEL,
+	WING_MSG_DIAG, WING_MSG_STATE, WING_MSG_CONFIG
+};
+enum wing_stream { WING_STOPPED, WING_STREAMING, WING_DRAINING };
+enum wing_command { WING_START = 1, WING_STOP = 2 };
+
+#endif

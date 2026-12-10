@@ -1,0 +1,31 @@
+# KiCad local settings, locks, and backups
+*.kicad_prl
+~*.lck
+*-backups/
+fp-info-cache
+
+# Firmware build and tool output
+/04_Firmware/**/build/
+/04_Firmware/**/cmake-build-*/
+/04_Firmware/**/.pio/
+/04_Firmware/**/.west/
+/04_Firmware/**/*.elf
+/04_Firmware/**/*.hex
+/04_Firmware/**/*.bin
+/04_Firmware/**/*.map
+__pycache__/
+.venv/
+
+# Local and temporary files
+.DS_Store
+Thumbs.db
+.env
+.env.local
+*.log
+*.tmp
+*.swp
+*~
+
+# Keep evidence and release deliverables eligible for tracking.
+!/06_Verification/Test_Data/Raw/**
+!/08_Release/**

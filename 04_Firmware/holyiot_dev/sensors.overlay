@@ -1,0 +1,20 @@
+#include <zephyr/dt-bindings/sensor/lis2dw12.h>
+#include <zephyr/dt-bindings/sensor/bmp581.h>
+
+&i2c0 {
+	zephyr,concat-buf-size = <8>;
+	pressure: bmp581@47 {
+		compatible = "bosch,bmp581";
+		zephyr,deferred-init;
+		reg = <0x47>;
+		odr = <BMP581_DT_ODR_50_HZ>;
+		power-mode = <BMP581_DT_MODE_NORMAL>;
+	};
+	acceleration: lis2dw12@19 {
+		compatible = "st,lis2dw12";
+		reg = <0x19>;
+		odr = <100>;
+		range = <2>;
+		power-mode = <LIS2DW12_DT_HP_MODE>;
+	};
+};

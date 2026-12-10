@@ -1,0 +1,33 @@
+/dts-v1/;
+#include <nordic/nrf52832_qfaa.dtsi>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+/ {
+	model = "Holyiot YJ-16013 bench module";
+	compatible = "holyiot,yj-16013";
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+	};
+	aliases { sensor-bus = &i2c0; };
+};
+&reg { regulator-initial-mode = <NRF5X_REG_MODE_LDO>; };
+&hfxo { status = "disabled"; };
+&pinctrl {
+	i2c_default: i2c_default {
+		group1 { psels = <NRF_PSEL(TWIM_SDA, 0, 6)>, <NRF_PSEL(TWIM_SCL, 0, 7)>; };
+	};
+	i2c_sleep: i2c_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 6)>, <NRF_PSEL(TWIM_SCL, 0, 7)>;
+			low-power-enable;
+		};
+	};
+};
+&i2c0 {
+	compatible = "nordic,nrf-twim";
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_STANDARD>;
+	pinctrl-0 = <&i2c_default>;
+	pinctrl-1 = <&i2c_sleep>;
+	pinctrl-names = "default", "sleep";
+};

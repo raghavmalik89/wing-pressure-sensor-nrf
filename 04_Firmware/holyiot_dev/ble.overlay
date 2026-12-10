@@ -1,0 +1,4 @@
+/* The radio requires the module's 32 MHz crystal. Retain the internal LFRC. */
+&hfxo {
+	status = "okay";
+};
