@@ -1,0 +1,6 @@
+# UNVALIDATED Rev 1.3 starting point. Y2, C38 and C39 are DNP.
+CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
+CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC_CALIBRATION=y
+# Keep service UART and sensor triggers disabled during initial bring-up.
+CONFIG_SERIAL=n
+CONFIG_LIS2DW12_TRIGGER_NONE=y

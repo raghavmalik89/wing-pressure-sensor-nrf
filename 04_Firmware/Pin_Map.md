@@ -1,5 +1,7 @@
 # Rev 1.3 firmware pin map changes
 
+See the [complete Rev 1.3 and Holyiot comparison](custom_pcb_rev1.3/README.md).
+
 See the [hardware design and firmware interface](../02_System_Design/Rev1.3_Hardware_Design_and_Firmware_Interface.md)
 for the complete wiring diagram, electrical specification and bench setup.
 

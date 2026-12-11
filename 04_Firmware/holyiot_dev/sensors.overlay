@@ -1,3 +1,4 @@
+/* Holyiot sensor fixture only. Rev 1.3 straps BMP581 SDO low (0x46). */
 #include <zephyr/dt-bindings/sensor/lis2dw12.h>
 #include <zephyr/dt-bindings/sensor/bmp581.h>
 
