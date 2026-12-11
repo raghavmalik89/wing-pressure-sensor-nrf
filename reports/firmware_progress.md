@@ -339,3 +339,26 @@ capture the image already on the board without reprogramming. To run only the
 ID probe, build with `-ProbeOnly` in a separate build directory and capture for
 5 seconds. The environment handover and recovery firmware are in the separate
 `Agent Wiki` checkout.
+
+## Phase 2D P0.04 bench checkpoint
+
+On 2026-12-11 JST, the Holyiot-only INT1 probe saw both GPIO
+levels with data-ready. The active-high latched motion source at
+approximately 125 mg asserted P0.04, a source read cleared it, and
+return motion reasserted it. The custom PCB pin map is unchanged.
+
+Bench build `54dfc2c4` (10-second standby) used 134,284 B flash and
+45,920 B static RAM. With J-Link detached, a wake reported
+`RESETREAS.OFF=0x00010000`. Its 20-second BLE stream held the
+connection past the standby timeout and delivered 49.856 Hz pressure
+and 100.042 Hz acceleration with zero sample gaps, I2C errors or
+firmware faults. The acceleration deadline counter increased by one.
+The initial diagnostic was read 2.545 s into the boot.
+
+After disconnect, advertising ceased. Further tilts raised current,
+but the 90-second BLE rediscovery timed out. The operator later reported ten stable manual wake cycles. The automated
+trace does not verify those cycles. The branch remains experimental and
+the final 600-second regression was deferred. Exact continuous build
+`1914c199` was restored and passed a short BLE stream and reconnect.
+See the [handover](firmware_handover.md#phase-2d-bench-status) and
+[power measurements](holyiot_power_procedure.md#phase-2d-p004-measurement).

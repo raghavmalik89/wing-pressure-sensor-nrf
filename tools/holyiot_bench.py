@@ -13,6 +13,8 @@ from intelhex import IntelHex
 SEGGER = Path(r"C:\Program Files\SEGGER\JLink_V924a")
 NM = Path(r"C:\ncs\toolchains\dcbdc366a1\opt\zephyr-sdk\gnu\arm-zephyr-eabi\bin\arm-zephyr-eabi-nm.exe")
 PROBE = 69660487
+HOLYIOT_DEVICE_ID = 0x9F8829D773817271
+DCDCEN = 0x40000578
 
 
 def checked(action, result):
@@ -71,6 +73,7 @@ def main():
     parser.add_argument("--seconds", type=int, default=68)
     parser.add_argument("--readback-only", action="store_true")
     parser.add_argument("--external-supply", action="store_true", help="disable probe target power")
+    parser.add_argument("--expect-dcdc", action="store_true", help="Require POWER.DCDCEN=1 after startup")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--system-reset", action="store_true", help="Verify image and assert SYSRESETREQ")
     mode.add_argument("--cold", type=int, metavar="WAIT_S", help="Wait for target-only power cycle and attach without reset")
@@ -118,6 +121,11 @@ def main():
             checked("Connect", probe.JLINKARM_Connect())
             if read_memory(probe, 0x10000100, 8) != bytes.fromhex("32 28 05 00 30 45 41 41"):
                 raise RuntimeError("Unexpected target")
+            ficr_id = int.from_bytes(read_memory(probe, 0x10000060, 8), "little")
+            print(f"FICR DEVICEID={ficr_id:016X}", file=log, flush=True)
+            # The Holyiot and custom PCB use the same MCU part. Check the fixture ID before writing.
+            if not args.readback_only and ficr_id != HOLYIOT_DEVICE_ID:
+                raise RuntimeError("Programming is restricted to the registered Holyiot bench module")
             if not args.readback_only:
                 checked("Program", probe.JLINK_DownloadFile(os.fsencode(hex_path), 0))
             for start, end in image.segments():
@@ -139,8 +147,6 @@ def main():
                     pc = probe.JLINKARM_ReadReg(15)
                     vector = int.from_bytes(read_memory(probe, 4, 4), "little")
                     print(f"Reset PC={pc:#010x} vector={vector:#010x}", file=log, flush=True)
-            ficr_id = int.from_bytes(read_memory(probe, 0x10000060, 8), "little")
-            print(f"FICR DEVICEID={ficr_id:016X}", file=log, flush=True)
             command(probe, f"SetRTTAddr 0x{address:08x}")
             checked("RTT start", probe.JLINK_RTTERMINAL_Control(0, None))
             if args.system_reset:
@@ -174,6 +180,11 @@ def main():
                 signature = read_memory(probe, address, 16)
                 probe.JLINKARM_Go()
                 raise RuntimeError(f"Startup banner absent. PC={pc:#010x}, RTT signature={signature!r}")
+            if args.expect_dcdc:
+                dcdc = int.from_bytes(read_memory(probe, DCDCEN, 4), "little")
+                print(f"POWER.DCDCEN[0x{DCDCEN:08x}] = {dcdc:#010x}", file=log, flush=True)
+                if dcdc != 1:
+                    raise RuntimeError("DC/DC regulator is not enabled")
         finally:
             probe.JLINKARM_Close()
 

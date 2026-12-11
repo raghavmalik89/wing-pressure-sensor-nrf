@@ -99,3 +99,26 @@ filters for the short recording are `--stage advertising
 --stage connected_idle_1 --stage research_window_1`. Use the measured
 voltage edge for the separate 10 s cold-start window. Save the export,
 the recording start time with time zone and the full HEX SHA-256.
+
+## Phase 2D P0.04 measurement
+
+The manual Otii Arc run `Int01P004_844` captured Main current and Main
+voltage for 170.657 s at 3.30 V with J-Link physically detached.
+Build SHA-256 `54dfc2c47d9c5180f7dd244a24b4980b703d71ba6a1cb8f3276bf891e9553b5f`.
+The export starts at 0 V and power returns at 11.816 s. Cold-start
+peak current was 73.986 mA. Timestamps below are relative to export start.
+
+| Window | Range (s) | Mean current (mA) | Mean power (mW) | Peak current (mA) |
+| --- | ---: | ---: | ---: | ---: |
+| First standby plateau | 25–55 | 10.640 | 35.127 | 10.786 |
+| Pre-wake plateau | 75–105 | 10.998 | 36.309 | 11.329 |
+| Captured wake transient | 106–108 | 11.780 | 38.895 | 17.415 |
+| BLE streaming plateau | 112–127 | 12.465 | 41.156 | 20.359 |
+| Post-stream standby plateau | 145–165 | 10.989 | 36.279 | 11.307 |
+
+Mean voltage was 3.301–3.302 V across these windows. Power is the
+time-weighted product of the exported current and voltage. Windows use
+the trace transitions and observed BLE run order. The CSVs provide
+relative time, so they do not give a precise motion-to-connection
+timestamp. Current is for the complete fixture and does not isolate
+the MCU. The raw exports are archived locally with the candidate.

@@ -28,6 +28,13 @@
 - Preserve raw test data. Record hardware revision, firmware revision, and test configuration.
 - At the end of each task, report changes, verification results, assumptions, and blockers.
 
+## Firmware hardware targets
+
+- `main` carries the validated continuous Holyiot YJ-16013 transmitter, exact DC/DC image `1914c199`. Use it as the ESP32-S3 receiver reference.
+- `feature/motion-standby` preserves the experimental Holyiot P0.04 INT1 bench build and evidence. Keep its release status partial.
+- `feature/custom-pcb-rev1.3` carries UNVALIDATED hardware preparation. Rev 1.3 uses P0.05 for accelerometer INT1 and P0.04 for the user button. Use its KiCad schematic as the pin authority.
+- Match the physical board and image before connecting SWD. The project Holyiot programmer only writes the registered Holyiot FICR device ID. Use the [firmware handover](reports/firmware_handover.md) for recovery.
+
 ## PCB footprint and placement standard
 
 - Use a native KiCad footprint for each component. Keep its pads, reference,

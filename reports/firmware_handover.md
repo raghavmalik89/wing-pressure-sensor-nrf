@@ -1,5 +1,16 @@
 # Holyiot transmitter development handover
 
+## Hardware and branch selection
+
+| Branch | Hardware | Status |
+| --- | --- | --- |
+| `main` | Holyiot YJ-16013 | Validated continuous DC/DC `1914c199`. Polled sensors, BLE 1M and no motion standby. Reference transmitter for ESP32-S3 development. |
+| `feature/motion-standby` | Holyiot YJ-16013 | Experimental, partially validated. Bench LIS2DW12 INT1 uses P0.04. |
+| `feature/custom-pcb-rev1.3` | Wing custom PCB Rev 1.3 | UNVALIDATED migration template. P0.05 is INT1 and P0.04 is BUTTON_N. |
+
+The Holyiot flash tool checks the registered module's FICR ID before
+programming. Rev 1.3 requires its own firmware and bring-up.
+
 ## Build, verification and recovery
 
 Use nRF Connect SDK 3.4.0 with its bundled Zephyr 4.4.0 and SDK
@@ -80,16 +91,27 @@ sequence gaps, packet gaps, malformed frames or I2C errors.
 
 ## Phase 2D bench status
 
-The isolated INT1 probe and motion standby images compile.
-Bench validation remains pending because J-Link reconnection and
-operator motion were unavailable after the baseline soak. The
-standby image was not flashed. Independent INT1 generation,
-ten wake cycles, watchdog behaviour across System OFF, the
-stationary active-recording check and Otii standby measurements
-are still open.
+P0.04 passed the standalone INT1 routing, clearing and rearm check. The
+10-second candidate `54dfc2c4` is preserved on the experimental branch. One System OFF wake
+restored BLE and both sensors. A subsequent reconnect timed out while the
+operator observed a current rise and return to the lower plateau. The
+assembled fixture still drew 10.64–11.00 mA in the low-current state.
+The wake cause and current contributors for the failed reconnect remain
+unresolved. The first wake reset was OFF without a watchdog reset flag.
 
-The experimental source and images remain in the local project
-archive under `08_Release/Archive/Phase2D_Unvalidated`. The research
-baseline remains on the Holyiot. The release carries the validated
-DC/DC firmware, both LDO recovery images, and the Rev 1.3 native
-hardware design and manufacturing review.
+The candidate source, HEX, ELF, GPIO audit and Otii export are in the
+local `08_Release/Archive/Phase2D_P004` archive. See the
+[BLE events](holyiot_phase2d_p004_wake_live/events.jsonl) and
+[power measurements](holyiot_power_procedure.md#phase-2d-p004-measurement).
+The operator subsequently reported ten stable manual wake cycles.
+The earlier automated rediscovery failure and measured standby draw
+remain recorded. Phase 2D has no validated release tag.
+
+On 2026-12-11 JST the Holyiot was restored to exact image `1914c199`
+and `DCDCEN` read back as 1. The 20-second BLE regression measured
+49.857 Hz pressure and 100.055 Hz acceleration, with zero sample gaps
+and I²C errors. A 5-second reconnect stream also passed. Its acceleration
+deadline counter increased by one with zero sample gaps. The
+[restore RTT](holyiot_phase2d_restore_1914c199_rtt.txt) and
+[BLE events](holyiot_phase2d_restore_1914c199/events.jsonl) record the result.
+Both LDO recovery images remain available.
