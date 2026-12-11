@@ -1,0 +1,6 @@
+1829FC66BD137FD90AED5B32E8249BD3D2980D1C072495B85D9E30799481F950  C:\Users\ragha\Documents\Engineering Project Directory\PCB Projects\Wing Pressure sensor nRF\04_Firmware\GUI Wireframe\01_flight_overview.jpg
+75B8577E3D9CE0CC7F9731D9EEFE4C6F81477B27579458F3E564B03010D883B5  C:\Users\ragha\Documents\Engineering Project Directory\PCB Projects\Wing Pressure sensor nRF\04_Firmware\GUI Wireframe\02_critical_alert.jpg
+335CEE89A0AF1B50BD66FAE90749F61BE13BE8E491ABBAE5A46D48A09E6788D2  C:\Users\ragha\Documents\Engineering Project Directory\PCB Projects\Wing Pressure sensor nRF\04_Firmware\GUI Wireframe\03_sensor_pressure_trend.jpg
+6C926FDE67168DCF5FC1C0EE06780FC297FA7410CC202F2FD0D7E39249629D71  C:\Users\ragha\Documents\Engineering Project Directory\PCB Projects\Wing Pressure sensor nRF\04_Firmware\GUI Wireframe\04_sensor_binding.jpg
+33F5F3B0AE2D12A152349AC4F1BC1A4115AE297D920EEF28C4E823B989ECA5D7  C:\Users\ragha\Documents\Engineering Project Directory\PCB Projects\Wing Pressure sensor nRF\04_Firmware\GUI Wireframe\Wing_Pressure_GUI_Wireframes.pdf
+8D906083015CC55F33CEEFB501175A926A6F3655CF6E69D28A133E5250F4474A  C:\Users\ragha\Downloads\GUI_SPEC_REV_0_1 (1).md

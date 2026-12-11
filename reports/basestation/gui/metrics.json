@@ -1,0 +1,88 @@
+[
+  {
+    "screen": "01_flight_overview",
+    "unmasked_ssim": 0.8924137737711975,
+    "masked_ssim": 0.8959567851821549,
+    "mask_rectangles": [
+      [
+        307,
+        6,
+        334,
+        22
+      ]
+    ],
+    "mask_waveform": false,
+    "target": 0.95,
+    "pass": false
+  },
+  {
+    "screen": "02_critical_alert",
+    "unmasked_ssim": 0.8812485347324707,
+    "masked_ssim": 0.8846410758296145,
+    "mask_rectangles": [
+      [
+        307,
+        6,
+        334,
+        22
+      ]
+    ],
+    "mask_waveform": false,
+    "target": 0.95,
+    "pass": false
+  },
+  {
+    "screen": "03_sensor_pressure_trend",
+    "unmasked_ssim": 0.8077884550442007,
+    "masked_ssim": 0.8508949240225353,
+    "mask_rectangles": [
+      [
+        351,
+        6,
+        378,
+        22
+      ]
+    ],
+    "mask_waveform": true,
+    "target": 0.95,
+    "pass": false
+  },
+  {
+    "screen": "04_sensor_binding",
+    "unmasked_ssim": 0.8044734834310449,
+    "masked_ssim": 0.8046497248563956,
+    "mask_rectangles": [
+      [
+        495,
+        6,
+        522,
+        22
+      ],
+      [
+        271,
+        141,
+        380,
+        162
+      ]
+    ],
+    "mask_waveform": false,
+    "target": 0.95,
+    "pass": false
+  },
+  {
+    "screen": "05_discovery",
+    "unmasked_ssim": 0.8777710950695905,
+    "masked_ssim": 0.8811778060654291,
+    "mask_rectangles": [
+      [
+        512,
+        6,
+        539,
+        22
+      ]
+    ],
+    "mask_waveform": false,
+    "target": 0.95,
+    "pass": false
+  }
+]

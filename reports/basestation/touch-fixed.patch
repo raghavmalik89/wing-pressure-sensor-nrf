@@ -1,0 +1,97 @@
+--- a/main/main.c
++++ b/main/main.c
+@@ -159,34 +159,55 @@
+ #endif
+ }
+ 
+-static void TouchInputReadCallback(lv_indev_t * indev, lv_indev_data_t *indevData)
+-{
+-    uint8_t read_touchpad_cmd[11] = {0xb5, 0xab, 0xa5, 0x5a, 0x0, 0x0, 0x0, 0x0e,0x0, 0x0, 0x0};
+-    uint8_t buff[32] = {0};
+-    ESP_ERROR_CHECK_WITHOUT_ABORT(i2c_master_write_read_dev(disp_touch_dev_handle,read_touchpad_cmd,11,buff,32));
+-    uint16_t pointX;
+-    uint16_t pointY;
+-    pointX = (((uint16_t)buff[2] & 0x0f) << 8) | (uint16_t)buff[3];
+-    pointY = (((uint16_t)buff[4] & 0x0f) << 8) | (uint16_t)buff[5];
+-    //ESP_LOGI("Touch","%d,%d",buff[0],buff[1]);
+-    if (buff[1]>0 && buff[1]<5)
+-    {
+-        indevData->state = LV_INDEV_STATE_PRESSED;
+-#if (Rotated == USER_DISP_ROT_90)
+-        if(pointX > EXAMPLE_LCD_H_RES) pointX = EXAMPLE_LCD_H_RES;
+-        if(pointY > EXAMPLE_LCD_V_RES) pointY = EXAMPLE_LCD_V_RES;
+-        indevData->point.x = (EXAMPLE_LCD_H_RES - pointX);
+-        indevData->point.y = (EXAMPLE_LCD_V_RES - pointY); 
+-#else
+-        if(pointX > EXAMPLE_LCD_V_RES) pointX = EXAMPLE_LCD_V_RES;
+-        if(pointY > EXAMPLE_LCD_H_RES) pointY = EXAMPLE_LCD_H_RES;
+-        indevData->point.x = pointY;
+-        indevData->point.y = (EXAMPLE_LCD_V_RES-pointX);
+-#endif
+-    }
+-    else 
+-    {
+-        indevData->state = LV_INDEV_STATE_RELEASED;
++static void TouchInputReadCallback(lv_indev_t *indev, lv_indev_data_t *data)
++{
++    uint8_t read_cmd[11] = {0xb5, 0xab, 0xa5, 0x5a, 0x00, 0x00, 0x00, 0x0e, 0x00, 0x00, 0x00};
++    uint8_t response[32] = {0};
++    static unsigned polls, errors, invalid, pressed_samples, starts, idle;
++    static unsigned min_x, min_y, max_x, max_y;
++    static bool was_pressed;
++    static int64_t next_report_us;
++
++    esp_err_t status = i2c_master_write_read_dev(disp_touch_dev_handle, read_cmd,
++                                                 sizeof(read_cmd), response, sizeof(response));
++    ++polls;
++    data->state = LV_INDEV_STATE_RELEASED;
++    if (status != ESP_OK) {
++        ++errors;
++    } else if (response[1] != 0) {
++        unsigned x = ((response[2] & 0x0fU) << 8) | response[3];
++        unsigned y = ((response[4] & 0x0fU) << 8) | response[5];
++        // The V2 controller on this board repeats this out-of-range record at rest.
++        if (response[1] == 0x29 && (response[2] >> 6) == 0 && x == 0x929 && y == 0x929) {
++            ++idle;
++        } else if (response[1] > 4 || x >= EXAMPLE_LCD_V_RES || y >= EXAMPLE_LCD_H_RES) {
++            ++invalid;
++        } else {
++            // The V2 controller reports landscape coordinates. Supply native
++            // portrait coordinates so LVGL applies the display rotation once.
++            data->point.x = y;
++            data->point.y = EXAMPLE_LCD_V_RES - 1 - x;
++            data->state = LV_INDEV_STATE_PRESSED;
++
++            if (pressed_samples == 0 || x < min_x) min_x = x;
++            if (pressed_samples == 0 || y < min_y) min_y = y;
++            if (pressed_samples == 0 || x > max_x) max_x = x;
++            if (pressed_samples == 0 || y > max_y) max_y = y;
++            ++pressed_samples;
++            if (!was_pressed) ++starts;
++        }
++    }
++    was_pressed = data->state == LV_INDEV_STATE_PRESSED;
++
++    const int64_t now_us = esp_timer_get_time();
++    if (next_report_us == 0) next_report_us = now_us + 3000000;
++    if (now_us >= next_report_us) {
++        ESP_LOGI("touch_diag",
++                 "polls=%u errors=%u invalid=%u pressed=%u starts=%u raw_span=%u,%u-%u,%u idle=%u",
++                 polls, errors, invalid, pressed_samples, starts, min_x, min_y, max_x, max_y, idle);
++        next_report_us = now_us + 3000000;
++        polls = errors = invalid = pressed_samples = starts = idle = 0;
++        min_x = min_y = max_x = max_y = 0;
+     }
+ }
+ 
+--- a/main/user_config.h
++++ b/main/user_config.h
+@@ -21,7 +21,7 @@
+ 
+ #define USER_DISP_ROT_90    1
+ #define USER_DISP_ROT_NONO  0
+-#define Rotated USER_DISP_ROT_NONO   //软件实现旋转
++#define Rotated USER_DISP_ROT_90   //软件实现旋转
+ /*bl test*/
+ #define Backlight_Testing 0
+ 
