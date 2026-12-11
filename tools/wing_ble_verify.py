@@ -140,7 +140,7 @@ async def discover(args):
     from bleak import BleakScanner
 
     async with BleakScanner() as scanner:
-        async with asyncio.timeout(25):
+        async with asyncio.timeout(90 if args.standby_cycles else 25):
             async for device, adv in scanner.advertisement_data():
                 if SERVICE in adv.service_uuids and (adv.local_name or device.name) == args.name:
                     return device, adv
@@ -190,7 +190,9 @@ async def connect_and_capture(args, index, seconds, raw, csv_writer, events):
         if cfg[0] != 6:
             raise ValueError("Wrong configuration frame type")
         settings = struct.unpack("<HHHHHIIBB", cfg[-1])
-        initial = read_diag(await client.read_gatt_char(DIAG))
+        initial_frame = await client.read_gatt_char(DIAG)
+        initial = read_diag(initial_frame)
+        boot_uptime_us = frame(initial_frame)[4]
         mtu = client.mtu_size
         events.write(json.dumps({"event": "connected", "connection": index, "mtu": mtu,
                                  "id": f"{device_id:016X}", "capabilities": capabilities,
@@ -239,6 +241,7 @@ async def connect_and_capture(args, index, seconds, raw, csv_writer, events):
         await asyncio.wait_for(rx.done.wait(), timeout=15)
         summary = rx.summary(elapsed)
         summary["initial"] = initial
+        summary["boot_uptime_us"] = boot_uptime_us
         events.write(json.dumps({"event": "summary", **summary}) + "\n")
         events.flush()
         raw.flush()
@@ -337,6 +340,44 @@ async def cold_cycles(args, events):
             await client.disconnect()
 
 
+async def standby_cycles(args, raw, writer, events):
+    from bleak import BleakScanner
+
+    def target(device, adv):
+        return SERVICE in adv.service_uuids and (adv.local_name or device.name) == args.name
+
+    async def stream(index, seconds):
+        summary = await connect_and_capture(args, index, seconds, raw, writer, events)
+        sensors = summary["sensors"]
+        if (not clean(summary) or
+                not 48 <= sensors["P"]["mcu_hz"] <= 52 or
+                not 96 <= sensors["A"]["mcu_hz"] <= 104 or
+                summary["final"]["valid"] != 7):
+            raise RuntimeError(f"Stream after boot {index} failed validation")
+        return summary
+
+    # Hold a stationary stream longer than the inactivity timeout.
+    first = await stream(1, max(args.seconds, args.standby_seconds + 5))
+    if first["initial"]["reset"] not in (0, 1 << 16):
+        raise RuntimeError("The test did not start from a cold power-on reset")
+    sessions = {first["session"]}
+    for cycle in range(1, args.standby_cycles + 1):
+        stage(events, "standby_wait", cycle=cycle)
+        await asyncio.sleep(args.standby_seconds + 2)
+        if await BleakScanner.find_device_by_filter(target, timeout=2):
+            raise RuntimeError(f"Cycle {cycle}: board still advertises after the idle timeout")
+        stage(events, "standby_advertising_absent", cycle=cycle)
+        summary = await stream(cycle + 1, 4)
+        reset = summary["initial"]["reset"]
+        boot_us = summary["boot_uptime_us"]
+        if reset != (1 << 16) or summary["session"] in sessions or not 0 < boot_us < 30_000_000:
+            raise RuntimeError(f"Cycle {cycle}: expected System OFF reset, got 0x{reset:08x}")
+        sessions.add(summary["session"])
+        stage(events, "standby_wake_verified", cycle=cycle, reset=reset,
+              session=summary["session"], wake_to_gatt_us=boot_us)
+    return 0
+
+
 async def run(args):
     args.output.mkdir(parents=True, exist_ok=False)
     with (args.output / "notifications.jsonl").open("w", encoding="utf-8") as raw, \
@@ -349,6 +390,8 @@ async def run(args):
         writer = csv.writer(decoded)
         writer.writerow("connection session packet sensor sample timestamp_us arrival_ns raw_temp raw_pressure "
                         "raw_x raw_y raw_z pressure_pa temp_c x_ms2 y_ms2 z_ms2".split())
+        if args.standby_cycles:
+            return await standby_cycles(args, raw, writer, events)
         if args.power_profile:
             _, adv = await discover(args)
             stage(events, "advertising_start", rssi_dbm=adv.rssi)
@@ -399,11 +442,15 @@ def main():
     modes.add_argument("--power-profile", action="store_true", help="mark Otii measurement stages")
     modes.add_argument("--connect-only", action="store_true", help="validate advertising and GATT reads")
     modes.add_argument("--cold-cycles", type=int, default=0, help="verify operator-assisted cold boots")
+    modes.add_argument("--standby-cycles", type=int, default=0, help="verify System OFF wake and recovery")
+    parser.add_argument("--standby-seconds", type=int, default=10, help="candidate inactivity timeout")
     parser.add_argument("--cold-wait-seconds", type=float, default=180, help="time allowed for each manual power-off")
     parser.add_argument("--stage-seconds", type=float, default=30, help="power profile idle-stage duration")
     args = parser.parse_args()
     if min(args.seconds, args.stage_seconds, args.cold_wait_seconds) <= 0 or min(args.idle_seconds, args.reconnect_seconds, args.cold_cycles) < 0:
         parser.error("invalid stage duration")
+    if args.standby_cycles < 0 or args.standby_seconds < 1:
+        parser.error("standby cycle count and timeout must be valid")
     if args.power_profile and not args.reconnect_seconds:
         parser.error("power profile requires a reconnect stream")
     try:

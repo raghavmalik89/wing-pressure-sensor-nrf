@@ -1,0 +1,23 @@
+J-Link target power commanded off
+J-Link 69660487 VTref=3343 mV SWD=1000 kHz
+Image verified SHA256=54dfc2c47d9c5180f7dd244a24b4980b703d71ba6a1cb8f3276bf891e9553b5f
+FICR DEVICEID=9F8829D773817271
+0.031000 *** Booting nRF Connect SDK v3.4.0-99553055607b ***
+0.031000 *** Using Zephyr OS v4.4.0-bf801e4e3d19 ***
+0.031000 Holyiot YJ-16013 RTT0 start
+0.031000 identity id=9F8829D773817271 name=WING-73817271 manufacturer=Wing Sensor Project product=Wing Pressure Sensor hw=holyiot_yj16013 fw=0.2.1 protocol=1.0 capabilities=0x00000007 reset=0x00000004
+0.031000 post INITIALISING config=1 schema=1 requested=50/100 reject_rate=-22 reject_interval=-22 batch_ms=1000 battery_ms=10000 mode=1 filter=0
+0.047000 BMP581 addr=0x47 id=0x50 expected=0x50 rc=0
+0.047000 LIS2DW12 addr=0x19 id=0x44 expected=0x44 rc=0
+0.062000 BMP581 configured odr=0xbd source=0x01
+0.062000 LIS2DW12 CTRL1=0x54 CTRL2=0x0c CTRL6=0x00
+0.062000 battery status=unavailable adc_available=0 valid=0 diagnostic=0
+0.062000 post READY enabled=0x00000007 faults=0x00000000 actual_hz=50/100
+0.062000 BLE init
+0.062000 BLE advertising WING-73817271
+0.078000 motion INT1 pin=4 threshold_mg=125 active_high latched rc=0
+0.078000 standby enabled timeout_s=10 wake_off=0
+0.078000 watchdog adopted after system reset
+0.078000 watchdog setup rc=0 reset=0x00000004
+0.078000 state RUNNING
+0.078000 dual_start uptime_ms=53 target_ms=0

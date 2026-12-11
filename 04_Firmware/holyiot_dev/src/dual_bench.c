@@ -8,6 +8,7 @@
 #ifdef CONFIG_BT
 #include "wing_ble.h"
 #include "wing_supervision.h"
+#include "wing_motion.h"
 #define WINDOW_MS 0
 #else
 #define WINDOW_MS 128000
@@ -245,6 +246,11 @@ void run_acquisition(struct wing_diagnostics *diag, const struct wing_info *info
 	int64_t health_update = start;
 	wing_ble_health(diag);
 	wing_ble_start(info, diag->pressure.actual_hz, diag->accel.actual_hz);
+#ifdef WING_MOTION
+	if (pressure_ok && accel_ok) {
+		wing_motion_start(start);
+	}
+#endif
 	int watchdog_rc = wing_watchdog_start();
 	bool watchdog_ready = watchdog_rc == 0;
 
@@ -304,6 +310,9 @@ void run_acquisition(struct wing_diagnostics *diag, const struct wing_info *info
 			wing_ble_health(diag);
 			health_update = now + 100;
 		}
+#ifdef WING_MOTION_STANDBY
+		wing_motion_service(now, watchdog_ready && !diag->faults && diag->valid == diag->enabled);
+#endif
 #endif
 #ifdef WING_IDLE_AUDIT
 		if (now >= next_idle_report) {

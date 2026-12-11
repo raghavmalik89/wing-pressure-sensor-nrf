@@ -22,6 +22,11 @@ static struct bt_data scan_response;
 static struct k_spinlock guard;
 static atomic_t heartbeat;
 K_SEM_DEFINE(transport_wake, 0, 1);
+#ifdef WING_MOTION_STANDBY
+K_SEM_DEFINE(standby_done, 0, 1);
+static bool standby_requested;
+static int standby_result;
+#endif
 static struct wing_info info;
 static struct wing_config config;
 static struct wing_diagnostics health;
@@ -250,6 +255,10 @@ static ssize_t control(struct bt_conn *conn, const struct bt_gatt_attr *attr,
 
 	if (conn != peer) {
 		result = BT_GATT_ERR(BT_ATT_ERR_VALUE_NOT_ALLOWED);
+#ifdef WING_MOTION_STANDBY
+	} else if (standby_requested && cmd == WING_START) {
+		result = BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
+#endif
 	} else if (cmd == WING_START && stream == WING_STOPPED) {
 		for (size_t i = 0; i < ARRAY_SIZE(queues); i++) {
 			struct fifo *q = &queues[i];
@@ -420,6 +429,61 @@ static void prepare_frame(struct pending_frame *out, uint16_t mtu, uint64_t now)
 	}
 }
 
+#ifdef WING_MOTION_STANDBY
+bool wing_ble_can_sleep(void)
+{
+	k_spinlock_key_t key = k_spin_lock(&guard);
+	bool idle = (peer || advertising) && stream == WING_STOPPED;
+
+	k_spin_unlock(&guard, key);
+	return idle;
+}
+
+int wing_ble_stop_idle(void)
+{
+	k_spinlock_key_t key = k_spin_lock(&guard);
+	if ((!peer && !advertising) || stream != WING_STOPPED) {
+		k_spin_unlock(&guard, key);
+		return -EBUSY;
+	}
+	standby_requested = true;
+	k_spin_unlock(&guard, key);
+	k_sem_give(&transport_wake);
+	k_sem_take(&standby_done, K_FOREVER);
+	return standby_result;
+}
+
+/* The transport thread owns advertising start and stop. */
+static bool ble_enter_standby(void)
+{
+	k_spinlock_key_t key = k_spin_lock(&guard);
+	bool requested = standby_requested;
+	bool active = stream != WING_STOPPED;
+	bool was_advertising = advertising;
+
+	k_spin_unlock(&guard, key);
+	if (!requested) {
+		return false;
+	}
+
+	int rc = active ? -EBUSY : (was_advertising ? bt_le_adv_stop() : 0);
+	if (!rc || rc == -EALREADY) {
+		key = k_spin_lock(&guard);
+		advertising = false;
+		k_spin_unlock(&guard, key);
+		rc = bt_disable();
+	}
+	key = k_spin_lock(&guard);
+	standby_result = rc;
+	if (rc) {
+		standby_requested = false;
+	}
+	k_spin_unlock(&guard, key);
+	k_sem_give(&standby_done);
+	return rc == 0;
+}
+#endif
+
 static void ble_worker(void *a, void *b, void *c)
 {
 	struct pending_frame pending = {0};
@@ -438,6 +502,11 @@ static void ble_worker(void *a, void *b, void *c)
 	bt_gatt_cb_register(&gatt_callbacks);
 	scan_response = (struct bt_data)BT_DATA(BT_DATA_NAME_COMPLETE, info.name, strlen(info.name));
 	for (;;) {
+#ifdef WING_MOTION_STANDBY
+		if (ble_enter_standby()) {
+			return;
+		}
+#endif
 		atomic_inc(&heartbeat);
 		k_spinlock_key_t key = k_spin_lock(&guard);
 		struct bt_conn *conn = peer ? bt_conn_ref(peer) : NULL;

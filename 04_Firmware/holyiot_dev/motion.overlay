@@ -1,0 +1,9 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+&acceleration {
+	irq-gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>;
+	int-pin = <1>;
+};
+
+&gpio0 { status = "okay"; };
+&gpiote { status = "okay"; };

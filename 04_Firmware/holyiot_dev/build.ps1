@@ -7,6 +7,9 @@ param(
     [switch]$QuietRtt,
     [switch]$Dcdc,
     [switch]$IdleAudit,
+    [switch]$MotionStandby,
+    [switch]$MotionProbe,
+    [ValidateRange(1,86400)][int]$StandbySeconds = 600,
     [switch]$TwimPm,
     [switch]$Ble2M,
     [switch]$PowerPoll,
@@ -17,6 +20,9 @@ param(
 $ErrorActionPreference = 'Stop'
 if (([int]$ProbeOnly.IsPresent + [int]$AdcDiagnostic.IsPresent + [int]$Ble.IsPresent) -gt 1) { throw "Select one build profile." }
 if (($BleVerbose -or $QuietRtt -or $Dcdc -or $IdleAudit -or $TwimPm -or $Ble2M -or $FaultTest -or $PowerPoll) -and !$Ble) { throw "BleVerbose, QuietRtt, Dcdc, IdleAudit, TwimPm, Ble2M, PowerPoll and FaultTest require Ble." }
+if (($MotionStandby -or $MotionProbe) -and (!$Ble -or $FaultTest -or ($MotionStandby -and $MotionProbe))) {
+    throw "Select one motion profile with Ble and without FaultTest."
+}
 if ($BleVerbose -and $QuietRtt) { throw "Select either BleVerbose or QuietRtt." }
 $settings = Get-Content -Raw -LiteralPath "$Bundle\environment.json" | ConvertFrom-Json
 foreach ($item in $settings.env_vars) {
@@ -62,6 +68,16 @@ if ($Ble) {
         $dcdcOverlay = (Join-Path $source "dcdc.overlay").Replace('\', '/')
         $options[2] += ";$dcdcOverlay"
     }
+    $motion = $MotionStandby -or $MotionProbe
+    $motionConf = if ($motion) { 'y' } else { 'n' }
+    if ($motion) {
+        Copy-Item "$PSScriptRoot/motion.overlay" $source -Force
+        $motionOverlay = (Join-Path $source 'motion.overlay').Replace('\', '/')
+        $options[2] += ";$motionOverlay"
+    }
+    $options += "-DWING_MOTION_PROBE=$MotionProbe", "-DWING_MOTION_STANDBY=$MotionStandby",
+        "-DWING_STANDBY_SECONDS=$StandbySeconds", "-DCONFIG_LIS2DW12_TRIGGER_GLOBAL_THREAD=$motionConf",
+        "-DCONFIG_LIS2DW12_WAKEUP=$motionConf", "-DCONFIG_POWEROFF=$motionConf", "-DCONFIG_GPIO=$motionConf", "-DCONFIG_REBOOT=$motionConf"
     $idleAuditConf = if ($IdleAudit) { 'y' } else { 'n' }
     $twimPmConf = if ($TwimPm) { 'y' } else { 'n' }
     $options += "-DWING_IDLE_AUDIT=$IdleAudit", "-DCONFIG_THREAD_RUNTIME_STATS=$idleAuditConf"
